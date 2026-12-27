@@ -23,6 +23,8 @@ import Mathlib.Data.Nat.Notation
 * `stepWrite`: The write a single step performs, if any.
 * `run`: Run the interpreter for finitely many steps.
 * `halts`: Whether a program halts.
+* `atRandom`: Whether the next step executes a `?`.
+* `stepChoice`: The single step that takes a given direction at a `?`.
 * `stepRel`: The nondeterministic transition relation.
 -/
 
@@ -165,6 +167,15 @@ def run (n : ℕ) (s : State w h) : Option (State w h) :=
 /-- A program halts if it reaches `none` after finitely many steps. -/
 def halts (s : State w h) : Prop :=
   ∃ n : ℕ, run n s = none
+
+/-- Whether the next step executes a `?`. -/
+def atRandom (s : State w h) : Bool :=
+  !s.stringMode && decodeChar (s.grid.get s.pc.1 s.pc.2) = .random
+
+/-- The single step that takes direction `d` at a `?`, and is `step` everywhere
+    else. Supplying random directions gives the usual behavior of `?`. -/
+def stepChoice (d : Direction) (s : State w h) : Option (State w h) :=
+  if atRandom s then some { s with dir := d, pc := stepPos w h d s.pc } else step s
 
 /-- The nondeterministic transition relation: a step is either the
     deterministic one, or — at a `?` outside string mode — any of the four

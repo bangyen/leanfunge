@@ -16,6 +16,7 @@ These run the interpreter's compiled driver on in-memory streams.
 * `capture`: Run a command on in-memory streams.
 * `expectOutput`: Require a program to halt with the given output.
 * `expectStepLimit`: Require a program to reach its step limit.
+* `diceSource`: A program that prints `1`, `2` or `3` at random.
 * `expectError`: Require a command line to fail.
 -/
 
@@ -35,15 +36,16 @@ def capture (stdin : String)
   return (code, String.fromUTF8! (← output.get).data, String.fromUTF8! (← errors.get).data)
 
 /-- Run a program, failing unless it halts with the expected output. -/
-def expectOutput (source stdin expected : String) (maxSteps : ℕ := 10000) : IO Unit := do
-  let (code, output, errors) ← capture stdin (runSource source maxSteps)
+def expectOutput (source stdin expected : String) (maxSteps : ℕ := 10000)
+    (seed : ℕ := 0) : IO Unit := do
+  let (code, output, errors) ← capture stdin (runSource source maxSteps seed)
   unless code = 0 ∧ output = expected ∧ errors = "" do
     throw (IO.userError s!"exit {code}, output {repr output}, errors {repr errors}")
 
 /-- Run a program, failing unless it reaches the step limit having printed
     `expected`. -/
 def expectStepLimit (source : String) (maxSteps : ℕ) (expected : String) : IO Unit := do
-  let (code, output, errors) ← capture "" (runSource source maxSteps)
+  let (code, output, errors) ← capture "" (runSource source maxSteps 0)
   unless code = 2 ∧ output = expected ∧
       (errors.splitOn s!"after {maxSteps} steps").length = 2 do
     throw (IO.userError s!"exit {code}, output {repr output}, errors {repr errors}")
@@ -96,6 +98,32 @@ run_cmd expectOutput ("v" ++ String.join (List.replicate 30 "\n") ++ ">7.@") "" 
 run_cmd expectOutput "23+.@" "" "5" (maxSteps := 5)
 
 run_cmd expectStepLimit "23+.@" 4 "5"
+
+/-- A program that prints `1`, `2` or `3` depending on the direction its `?`
+    takes; going left leads back to the `?`. -/
+def diceSource : String := "v>1.@\n>?2.@\n 3\n .\n @"
+
+-- The seed decides the outcome, and different seeds reach all of them.
+run_cmd do
+  let mut outputs : List String := []
+  for seed in List.range 20 do
+    let (code, output, _) ← capture "" (runSource diceSource 10000 seed)
+    expectOutput diceSource "" output (seed := seed)
+    unless code = 0 do
+      throwError "seed {seed}: exit {code}"
+    outputs := output :: outputs
+  unless ["1", "2", "3"].all outputs.contains && outputs.all ["1", "2", "3"].contains do
+    throwError "outputs {outputs}"
+
+-- The first choice is fair even across small, consecutive seeds.
+run_cmd do
+  let choices := (List.range 400).map fun seed => (randomDirection (seedGen seed)).1
+  for d in [Direction.up, .down, .left, .right] do
+    let n := choices.count d
+    unless 80 ≤ n ∧ n ≤ 120 do
+      throwError "{repr d} chosen {n} times in 400"
+
+run_cmd expectError ["--seed", "x", "a.bf"] 1 "--seed needs a number"
 
 run_cmd expectError [] 1 "no program given"
 

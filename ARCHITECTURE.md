@@ -76,11 +76,12 @@ and `halts s` asserts that some finite `run` reaches `none`.
 > [!NOTE]
 > The full nondeterminism of `?` is captured by the transition relation
 > `stepRel : State w h → Option (State w h) → Prop`, which allows any of the
-> four directions at a `?` outside string mode. The executable interpreter
+> four directions at a `?` outside string mode. The deterministic `step`
 > fixes `?` to "keep the current direction" — one of the relation's possible
-> outcomes — and `Theory.Random` proves this interpreter is a sound refinement
-> of `stepRel`. Every verified example except
-> `Random` is deterministic.
+> outcomes — and `Theory.Random` proves this is a sound refinement of
+> `stepRel`. `stepChoice d` takes direction `d` at a `?` instead, and is what the
+> `befunge` command runs. Every verified example except `Random` is
+> deterministic.
 
 > [!NOTE]
 > `~` consumes the head of the input stream and pushes its code (`0` at EOF).
@@ -135,7 +136,8 @@ project convention that `Core` files contain only definitions.
   allows any direction at `?`; `step_refines_stepRel` shows the deterministic
   interpreter is a sound refinement, `stepRel_random_four` shows all four
   directions are reachable `?` outcomes, and the uniqueness/non-uniqueness
-  theorems characterize the determinism boundary.
+  theorems characterize the determinism boundary. `stepRel_iff_stepChoice` shows
+  that `stepRel` permits exactly the outcomes of `stepChoice`.
 - `Theory/Parser.lean`: integer input. `parseInt` (in `Core/Parser`) reads a
   signed decimal integer from the input stream; `natDigitsValue_natDigits`
   proves the decimal digits round-trip, and `parseInt_natDigits` shows parsing
@@ -157,7 +159,7 @@ project convention that `Core` files contain only definitions.
   applied in order (`run_grid_writes`).
 - `Theory/ArrayGrid.lean`: the array-backed playfield used by the command-line
   interpreter. `Grid.put` wraps the cell function in a new closure each time, so
-  reads slow down as a run writes. `ofArray_toArray` and `step_grid_ofArray`
+  reads slow down as a run writes. `ofArray_toArray` and `stepChoice_grid_ofArray`
   show that mirroring each write in an array gives an *equal* playfield.
 - `Theory/Memory.lean`: the memory model of the example programs. A playfield
   with no put instruction anywhere (`gridNoPut`) is unchanged across any run
@@ -335,8 +337,8 @@ verify the loop programs without hitting the default recursion limit.
   Undecidable).
 - `LeanFunge/Examples`: Verified example programs.
 - `LeanFunge/Cli.lean`, `Main.lean`: The `befunge` executable. It performs
-  input and output around `step`, fetching input one line at a time when a step
-  needs it.
+  input and output around `stepChoice`, drawing a random direction at each `?` and
+  fetching input one line at a time when a step needs it.
 - `Tests`: Executable `example` statements that re-assert the theorems.
 - `scripts`: Repository guard checks (naming, imports, copyright, formatting).
 

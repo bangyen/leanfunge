@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
 import LeanFunge.Core.Grid
+import LeanFunge.Theory.Random
 import LeanFunge.Theory.Run.Grid
 
 /-!
@@ -28,6 +29,7 @@ playfield is *equal* to the one the semantics produces, at every step.
 * `put_ofArray`: `putArray` implements `put`.
 * `step_grid_ofArray`: Mirroring a step's write in the array gives the
   playfield that the step produces.
+* `stepChoice_grid_ofArray`: The same, whichever direction a `?` takes.
 -/
 
 namespace LeanFunge
@@ -120,5 +122,25 @@ theorem step_grid_ofArray {s s' : State w h} (hw : 0 < w) (hh : 0 < h)
   rcases stepWrite s with _ | ⟨x, y, c⟩
   · rfl
   · exact put_ofArray hw hh cells hsize outside x y c
+
+/-- Mirroring a step's write in the array gives the playfield that the step
+    produces, whichever direction a `?` takes. -/
+theorem stepChoice_grid_ofArray {s s' : State w h} (hw : 0 < w) (hh : 0 < h)
+    (d : Direction) (cells : Array Char) (hsize : cells.size = w * h)
+    (outside : Grid w h) (hgrid : s.grid = Grid.ofArray cells outside)
+    (hstep : stepChoice d s = some s') :
+    s'.grid = Grid.ofArray (writeArray w h cells (stepWrite s)) outside := by
+  unfold stepChoice at hstep
+  by_cases hr : atRandom s = true
+  · obtain ⟨hm, hcell⟩ := (atRandom_iff s).mp hr
+    have hwrite : stepWrite s = none := by
+      unfold stepWrite
+      simp only [hm, hcell, Bool.false_eq_true, reduceCtorEq, ↓reduceIte]
+    rw [if_pos hr] at hstep
+    injection hstep with hs'
+    rw [← hs', hwrite]
+    exact hgrid
+  · rw [if_neg hr] at hstep
+    exact step_grid_ofArray hw hh cells hsize outside hgrid hstep
 
 end LeanFunge

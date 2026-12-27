@@ -25,6 +25,10 @@ import Mathlib.Data.Nat.Notation
   successor, so every deterministic program has a unique next state.
 * `stepRel_not_unique_of_random`: At a `?`, the relation has distinct
   successors, so the nondeterminism is genuine.
+* `atRandom_iff`: `atRandom` detects a `?` outside string mode.
+* `stepChoice_current`: Choosing the current direction gives `step`.
+* `stepRel_iff_stepChoice`: The relation permits exactly the outcomes of taking
+  some direction at each `?`.
 -/
 
 namespace LeanFunge
@@ -108,5 +112,41 @@ theorem stepRel_not_unique_of_random (s : State w h) (hm : s.stringMode = false)
     have h := congrArg (fun o : Option (State w h) => o.map State.dir) heq
     injection h with hdir
   cases hdir
+
+/-- `atRandom` detects a `?` outside string mode. -/
+theorem atRandom_iff (s : State w h) :
+    atRandom s = true ↔
+      s.stringMode = false ∧ decodeChar (s.grid.get s.pc.1 s.pc.2) = .random := by
+  unfold atRandom
+  rw [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq]
+
+/-- Choosing the current direction gives the deterministic step. -/
+theorem stepChoice_current (s : State w h) : stepChoice s.dir s = step s := by
+  unfold stepChoice
+  by_cases hr : atRandom s = true
+  · obtain ⟨hm, hcell⟩ := (atRandom_iff s).mp hr
+    rw [if_pos hr]
+    unfold step
+    simp only [hm, hcell, stepState]
+  · exact if_neg hr
+
+/-- The relation permits exactly the outcomes of `stepChoice`: whatever
+    direction is chosen, the step is allowed, and every allowed step arises from
+    some choice. -/
+theorem stepRel_iff_stepChoice (s : State w h) (s' : Option (State w h)) :
+    stepRel s s' ↔ ∃ d : Direction, s' = stepChoice d s := by
+  constructor
+  · rintro (hstep | ⟨d, hm, hcell, hs'⟩)
+    · exact ⟨s.dir, hstep.trans (stepChoice_current s).symm⟩
+    · refine ⟨d, hs'.trans (if_pos ?_).symm⟩
+      exact (atRandom_iff s).mpr ⟨Bool.eq_false_iff.mpr hm, hcell⟩
+  · rintro ⟨d, rfl⟩
+    unfold stepChoice
+    by_cases hr : atRandom s = true
+    · obtain ⟨hm, hcell⟩ := (atRandom_iff s).mp hr
+      rw [if_pos hr]
+      exact stepRel_random_choice s hm hcell d
+    · rw [if_neg hr]
+      exact Or.inl rfl
 
 end LeanFunge

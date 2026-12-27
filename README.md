@@ -56,7 +56,7 @@ four steps, before `@` executes.
 
 ## Run a Befunge program
 
-`lake exe befunge` runs a program file, using the same `step` function that the
+`lake exe befunge` runs a program file, using the same semantics that the
 theorems are about:
 
 ```bash
@@ -69,12 +69,16 @@ Input comes from stdin. The run stops after 100,000,000 steps unless
 for an error, and 2 if it reached the limit. The playfield is 80×25, or larger
 if the program needs it.
 
+Each `?` picks a direction at random; `--seed N` repeats the same choices.
+[`stepRel_iff_stepChoice`](LeanFunge/Theory/Random.lean) proves that whichever
+direction is picked, the step is one the semantics allows. That the four are
+equally likely is tested, not proved.
+
 The interpreter follows the [design choices](#scope--limitations) below, so some
-programs behave differently than elsewhere. In particular, `?` always keeps the
-current direction.
+programs behave differently than elsewhere.
 
 The playfield is held in an array for speed.
-[`step_grid_ofArray`](LeanFunge/Theory/ArrayGrid.lean) proves that this array
+[`stepChoice_grid_ofArray`](LeanFunge/Theory/ArrayGrid.lean) proves that this array
 always equals the playfield the semantics produces. The surrounding input and
 output code ([`Cli.lean`](LeanFunge/Cli.lean)) is tested rather than proved.
 
@@ -186,12 +190,14 @@ unspecified; LeanFunge makes the following choices, all documented in
   value, matching the Funge-98 convention.
 - **Input**: `~` consumes from an explicit input stream (pushing `0` at EOF);
   `&` parses a decimal integer from the stream (skipping leading whitespace,
-  including line breaks, and handling an optional `-` sign), leaving the remaining input for later.
-- **`?` (random)**: the executable interpreter fixes `?` to "keep the current
+  including line breaks, and handling an optional `-` sign), leaving the
+  remaining input for later.
+- **`?` (random)**: the deterministic `step` fixes `?` to "keep the current
   direction", which is one of the possible outcomes of the nondeterministic
   instruction. The full nondeterminism is captured by the transition relation
-  `stepRel`, and `Theory.Random` proves the interpreter is a sound refinement
-  of it and that `?` may choose any of the four directions.
+  `stepRel`, and `Theory.Random` proves `step` is a sound refinement of it
+  and that `?` may choose any of the four directions. The `befunge` command uses
+  `stepChoice`, which takes the direction as an argument.
 
 **Limitations.**
 
@@ -200,8 +206,8 @@ unspecified; LeanFunge makes the following choices, all documented in
   program-level correctness proof of its loops. The `.` output encoding's
   round-trip (`parseInt_formatInt`) is fully generic.
 - Every verified example *except* `Random` is deterministic; the
-  nondeterminism of `?` is captured by the transition relation rather than the
-  executable interpreter. `Random` is verified against that relation, halting
+  nondeterminism of `?` is captured by the transition relation rather than by
+  the deterministic `step`. `Random` is verified against that relation, halting
   along every direction the `?` may choose and, conversely, along every
   relational run there is (`coin_halts_only`). The direction-independent
   run-level laws are lifted to the relation in `Theory.Run.Nondeterminism`;

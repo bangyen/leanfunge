@@ -26,4 +26,10 @@ example {s s' : State w h} (hw : 0 < w) (hh : 0 < h) (cells : Array Char)
     s'.grid = Grid.ofArray (writeArray w h cells (stepWrite s)) outside :=
   step_grid_ofArray hw hh cells hsize outside hgrid hstep
 
+example {s s' : State w h} (hw : 0 < w) (hh : 0 < h) (d : Direction)
+    (cells : Array Char) (hsize : cells.size = w * h) (outside : Grid w h)
+    (hgrid : s.grid = Grid.ofArray cells outside) (hstep : stepChoice d s = some s') :
+    s'.grid = Grid.ofArray (writeArray w h cells (stepWrite s)) outside :=
+  stepChoice_grid_ofArray hw hh d cells hsize outside hgrid hstep
+
 end LeanFunge.Tests

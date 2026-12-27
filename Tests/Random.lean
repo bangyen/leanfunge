@@ -50,4 +50,17 @@ example {w h : ℕ} (s : State w h) (hm : s.stringMode = false)
     ¬ ∀ s₁ s₂, stepRel s s₁ → stepRel s s₂ → s₁ = s₂ :=
   stepRel_not_unique_of_random s hm hr
 
+example {w h : ℕ} (s : State w h) : stepChoice s.dir s = step s :=
+  stepChoice_current s
+
+example {w h : ℕ} (s : State w h) (s' : Option (State w h)) :
+    stepRel s s' ↔ ∃ d : Direction, s' = stepChoice d s :=
+  stepRel_iff_stepChoice s s'
+
+/-- A `?` in string mode is a character, so no direction is taken. -/
+example :
+    (stepChoice .up { State.init (Grid.ofRows 3 1 [String.toList "?.@"]) with
+      stringMode := true }).map (fun s => (s.dir, s.stack)) = some (.right, [63]) := by
+  decide
+
 end LeanFunge.Tests

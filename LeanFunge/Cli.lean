@@ -1,0 +1,161 @@
+/-
+Copyright (c) 2026 Bangyen Pham. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bangyen Pham
+-/
+import LeanFunge.Core.Semantics
+import Mathlib.Data.Nat.Notation
+
+/-!
+# Command-Line Interpreter
+
+The driver behind `lake exe befunge`. Every transition is the verified
+`LeanFunge.step`; this module only loads programs and performs input and
+output around it.
+
+## Main definitions
+
+* `Options`, `parseArgs`: The command line.
+* `sourceRows`, `loadGrid`: Program text as a playfield.
+* `needsInput`: Whether the next step reads from an exhausted input stream.
+* `Outcome`, `runLoop`: Run a program against real streams.
+* `runSource`: Run a program's text, returning the exit code.
+* `cli`: The whole command.
+-/
+
+namespace LeanFunge.Cli
+
+/-- The number of steps a program may take unless `--max-steps` says
+    otherwise. -/
+def defaultMaxSteps : ℕ := 100000000
+
+/-- The parsed command line. -/
+structure Options where
+  /-- The program file. -/
+  path : String
+  /-- The number of steps the program may take. -/
+  maxSteps : ℕ := defaultMaxSteps
+
+/-- The help text. -/
+def usage : String :=
+  "Usage: befunge [--max-steps N] PROGRAM\n\n\
+   Run a Befunge-93 program, reading its input from stdin.\n\n\
+   Options:\n  \
+   --max-steps N  stop after N steps (default: " ++ toString defaultMaxSteps ++ ")\n  \
+   -h, --help     show this help\n\n\
+   Exit codes: 0 halted, 1 error, 2 step limit reached.\n"
+
+/-- Parse the command line, given the options read so far. -/
+def parseArgs (path : Option String) (maxSteps : ℕ) : List String → Except String Options
+  | [] =>
+      match path with
+      | some path => .ok { path, maxSteps }
+      | none => .error "no program given"
+  | "--max-steps" :: n :: rest =>
+      match n.toNat? with
+      | some n => parseArgs path n rest
+      | none => .error s!"--max-steps needs a number, got '{n}'"
+  | ["--max-steps"] => .error "--max-steps needs a number"
+  | arg :: rest =>
+      if arg.startsWith "-" then .error s!"unknown option '{arg}'"
+      else if path.isSome then .error "more than one program given"
+      else parseArgs (some arg) maxSteps rest
+
+/-- The rows of a program's text, accepting Unix and Windows line endings. -/
+def sourceRows (source : String) : List (List Char) :=
+  ((source.replace "\r\n" "\n").splitOn "\n").map String.toList
+
+/-- The playfield width for the given rows: at least the standard 80. -/
+def gridWidth (rows : List (List Char)) : ℕ :=
+  rows.foldl (fun n row => max n row.length) 80
+
+/-- The playfield height for the given rows: at least the standard 25. -/
+def gridHeight (rows : List (List Char)) : ℕ :=
+  max 25 rows.length
+
+/-- Load a program's rows into a playfield that fits them. -/
+def loadGrid (rows : List (List Char)) : Grid (gridWidth rows) (gridHeight rows) :=
+  Grid.ofRows _ _ rows
+
+/-- Whether the next step reads input that has not been fetched yet. -/
+def needsInput (s : State w h) : Bool :=
+  !s.stringMode && s.input.isEmpty &&
+    match decodeChar (s.grid.get s.pc.1 s.pc.2) with
+    | .inputInt | .inputChar => true
+    | _ => false
+
+/-- How a run ended. -/
+inductive Outcome where
+  | halted
+  | stepLimit
+
+/-- Run up to `fuel` steps, printing output as it is produced. Input is fetched
+    a line at a time, only when a step needs it, so prompts appear before the
+    program waits; `eof` records that the stream is exhausted. No instruction
+    reads past the end of a line, so this agrees with supplying all of the
+    input up front.
+
+    `cells` holds the current playfield as an array, over the initial playfield
+    `start`. By `LeanFunge.step_grid_ofArray`, swapping it in after a `p` leaves
+    the state unchanged, so it affects only speed. -/
+def runLoop (stdin stdout : IO.FS.Stream) (start : Grid w h) (fuel : ℕ)
+    (cells : Array Char) (eof : Bool) (s : State w h) : IO Outcome :=
+  match fuel with
+  | 0 => return .stepLimit
+  | fuel + 1 => do
+      let mut s := s
+      let mut eof := eof
+      if !eof && needsInput s then
+        stdout.flush
+        let line ← stdin.getLine
+        eof := line.isEmpty
+        s := { s with input := line.toList }
+      let write := stepWrite s
+      let printed := s.output.rawEndPos
+      match step s with
+      | none => return .halted
+      | some s' =>
+          if printed < s'.output.rawEndPos then
+            stdout.putStr (String.Pos.Raw.extract s'.output printed s'.output.rawEndPos)
+          match write with
+          | none => runLoop stdin stdout start fuel cells eof s'
+          | some (x, y, c) =>
+              let cells := Grid.putArray w h cells x y c
+              runLoop stdin stdout start fuel cells eof
+                { s' with grid := Grid.ofArray cells start }
+
+/-- Run a program's text, returning the exit code. -/
+def runSource (source : String) (maxSteps : ℕ) (stdin stdout stderr : IO.FS.Stream) :
+    IO UInt32 := do
+  let rows := sourceRows source
+  let start := loadGrid rows
+  let cells := start.toArray
+  let outcome ← runLoop stdin stdout start maxSteps cells false
+    (State.init (Grid.ofArray cells start))
+  stdout.flush
+  match outcome with
+  | .halted => return 0
+  | .stepLimit =>
+      stderr.putStr s!"befunge: stopped after {maxSteps} steps \
+        without halting; raise the limit with --max-steps\n"
+      return 2
+
+/-- The whole command: run the program named by `args` against the given
+    streams, and return the exit code. -/
+def cli (args : List String) (stdin stdout stderr : IO.FS.Stream) : IO UInt32 :=
+  if args.contains "--help" || args.contains "-h" then do
+    stdout.putStr usage
+    return 0
+  else
+    match parseArgs none defaultMaxSteps args with
+    | .error msg => do
+        stderr.putStr s!"befunge: {msg}\n\n{usage}"
+        return 1
+    | .ok opts =>
+        tryCatch (do
+          let source ← IO.FS.readFile opts.path
+          runSource source opts.maxSteps stdin stdout stderr) fun e => do
+          stderr.putStr s!"befunge: {e}\n"
+          return 1
+
+end LeanFunge.Cli

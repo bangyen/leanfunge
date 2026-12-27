@@ -19,6 +19,8 @@ import Mathlib.Data.Nat.Notation
 * `stepString`: The string-mode step.
 * `stepState`: The non-string-mode step for a decoded instruction.
 * `step`: The single-step transition function.
+* `putX`, `putY`, `putChar`: The coordinates and character a `p` step writes.
+* `stepWrite`: The write a single step performs, if any.
 * `run`: Run the interpreter for finitely many steps.
 * `halts`: Whether a program halts.
 * `stepRel`: The nondeterministic transition relation.
@@ -129,6 +131,29 @@ def step (s : State w h) : Option (State w h) :=
   | (true, _) => some (stepString s ch)
   | (false, .halt) => none
   | (false, instr) => some (stepState s instr)
+
+/-- The x-coordinate written by a `p` step from `s`: the second value popped
+    off the stack, wrapped onto the torus. -/
+def putX (s : State w h) : ℕ :=
+  Grid.wrapCoord w (Stack.pop (Stack.pop s.stack).1).2
+
+/-- The y-coordinate written by a `p` step from `s`: the first value popped
+    off the stack, wrapped onto the torus. -/
+def putY (s : State w h) : ℕ :=
+  Grid.wrapCoord h (Stack.pop s.stack).2
+
+/-- The character written by a `p` step from `s`: the third value popped off
+    the stack, as a character. -/
+def putChar (s : State w h) : Char :=
+  Char.ofNat (Int.toNat (Stack.pop (Stack.pop (Stack.pop s.stack).1).1).2)
+
+/-- The write a single step performs: `some (x, y, c)` when the step executes
+    `p` outside string mode, and `none` when it leaves the playfield alone. -/
+def stepWrite (s : State w h) : Option (ℕ × ℕ × Char) :=
+  if s.stringMode = true then none
+  else if decodeChar (s.grid.get s.pc.1 s.pc.2) = .put then
+    some (putX s, putY s, putChar s)
+  else none
 
 /-- Run the interpreter for `n` steps, threading `none` once the program
     halts. -/

@@ -54,6 +54,31 @@ apply to this concrete five-cell playfield and initial state under LeanFunge's
 semantics. `run` returns `none` on halting, so the output is inspected after
 four steps, before `@` executes.
 
+## Run a Befunge program
+
+`lake exe befunge` runs a program file, using the same `step` function that the
+theorems are about:
+
+```bash
+echo '"!dlroW olleH",,,,,,,,,,,,@' > /tmp/hello.bf
+lake exe befunge /tmp/hello.bf
+```
+
+Input comes from stdin. The run stops after 100,000,000 steps unless
+`--max-steps N` sets another limit. The exit code is 0 if the program halted, 1
+for an error, and 2 if it reached the limit. The playfield is 80×25, or larger
+if the program needs it.
+
+The interpreter follows the [design choices](#scope--limitations) below, so some
+programs behave differently than elsewhere. In particular, `?` always keeps the
+current direction, and `&` skips spaces but not line breaks: to read numbers on
+separate lines, consume each break with `~$`.
+
+The playfield is held in an array for speed.
+[`step_grid_ofArray`](LeanFunge/Theory/ArrayGrid.lean) proves that this array
+always equals the playfield the semantics produces. The surrounding input and
+output code ([`Cli.lean`](LeanFunge/Cli.lean)) is tested rather than proved.
+
 ## Architecture
 
 For a detailed overview of the project's design and the full list of verified

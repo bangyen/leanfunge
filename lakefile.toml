@@ -2,7 +2,7 @@ name = "leanfunge"
 version = "1.0.0"
 description = "Formal Lean 4 verification of the Befunge-93 esolang focusing on executable semantics and verified language properties"
 keywords = ["math", "esolang", "formal-verification", "programming-languages"]
-defaultTargets = ["LeanFunge", "Tests"]
+defaultTargets = ["LeanFunge", "Tests", "befunge"]
 lintDriver = "batteries/runLinter"
 testDriver = "Tests"
 
@@ -28,3 +28,7 @@ name = "LeanFunge"
 
 [[lean_lib]]
 name = "Tests"
+
+[[lean_exe]]
+name = "befunge"
+root = "Main"

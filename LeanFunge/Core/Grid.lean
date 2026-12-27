@@ -16,6 +16,9 @@ import Mathlib.Data.Nat.Notation
 * `Grid.put`: Write a character at wrapped coordinates.
 * `Grid.space`: The all-space playfield.
 * `Grid.ofRows`: Build a playfield from a list of rows.
+* `Grid.ofArray`: A playfield whose in-range cells are read from an array.
+* `Grid.toArray`: The in-range cells of a playfield as an array.
+* `Grid.putArray`: The array counterpart of `Grid.put`.
 -/
 
 namespace LeanFunge
@@ -48,6 +51,21 @@ def space (w h : ℕ) : Grid w h :=
 /-- Build a playfield from a list of rows; missing cells are spaces. -/
 def ofRows (w h : ℕ) (rows : List (List Char)) : Grid w h :=
   { cells := fun y x => (rows.getD y []).getD x ' ' }
+
+/-- A playfield whose in-range cells are read from `cells`, row by row, and
+    whose out-of-range cells are those of `outside`. -/
+@[noinline]
+def ofArray (cells : Array Char) (outside : Grid w h) : Grid w h :=
+  { cells := fun y x =>
+      if x < w ∧ y < h then cells.getD (y * w + x) ' ' else outside.cells y x }
+
+/-- The in-range cells of a playfield, row by row. -/
+def toArray (g : Grid w h) : Array Char :=
+  Array.ofFn fun i : Fin (w * h) => g.cells (i / w) (i % w)
+
+/-- The array counterpart of `put`: write a character at `(x, y)` (wrapped). -/
+def putArray (w h : ℕ) (cells : Array Char) (x y : ℕ) (c : Char) : Array Char :=
+  cells.setIfInBounds (y % h * w + x % w) c
 
 end Grid
 

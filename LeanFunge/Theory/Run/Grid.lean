@@ -15,9 +15,7 @@ import Mathlib.Data.Nat.Notation
 ## Main definitions
 
 * `stepPreservesGrid`: A state whose next step cannot write to the playfield.
-* `putX`, `putY`, `putChar`: The coordinates and character a `p` step writes.
 * `stepPreservesCell`: A state whose next step cannot change a given cell.
-* `stepWrite`: The write a single step performs, if any.
 * `applyWrite`: Apply an optional write to a playfield.
 * `runWrites`: The writes performed by the first `n` steps of a run, in order.
 * `gridNoPut`: A playfield with no put instruction in any of its cells.
@@ -93,21 +91,6 @@ theorem run_grid_invariant (s : State w h) (n : ℕ) (s' : State w h)
           exact hno k (Nat.le_trans hk (Nat.le_succ n)) sₖ hsₖ
         exact (step_grid_of_stepPreservesGrid hstep (hno n (Nat.le_succ n) sₙ hrun)).trans hsₙ
 
-/-- The x-coordinate written by a `p` step from `s`: the second value popped
-    off the stack, wrapped onto the torus. -/
-def putX (s : State w h) : ℕ :=
-  Grid.wrapCoord w (Stack.pop (Stack.pop s.stack).1).2
-
-/-- The y-coordinate written by a `p` step from `s`: the first value popped
-    off the stack, wrapped onto the torus. -/
-def putY (s : State w h) : ℕ :=
-  Grid.wrapCoord h (Stack.pop s.stack).2
-
-/-- The character written by a `p` step from `s`: the third value popped off
-    the stack, as a character. -/
-def putChar (s : State w h) : Char :=
-  Char.ofNat (Int.toNat (Stack.pop (Stack.pop (Stack.pop s.stack).1).1).2)
-
 /-- A `p` step writes exactly one cell of the playfield, at the popped
     coordinates and with the popped value as its character. -/
 theorem step_grid_put {s s' : State w h} (hstep : step s = some s')
@@ -172,14 +155,6 @@ theorem run_cell_invariant (x y : ℕ) (s : State w h) (n : ℕ) (s' : State w h
           exact hno k (Nat.le_trans hk (Nat.le_succ n)) sₖ hsₖ
         exact (step_cell_of_stepPreservesCell x y hstep
           (hno n (Nat.le_succ n) sₙ hrun)).trans hsₙ
-
-/-- The write a single step performs: `some (x, y, c)` when the step executes
-    `p` outside string mode, and `none` when it leaves the playfield alone. -/
-def stepWrite (s : State w h) : Option (ℕ × ℕ × Char) :=
-  if s.stringMode = true then none
-  else if decodeChar (s.grid.get s.pc.1 s.pc.2) = .put then
-    some (putX s, putY s, putChar s)
-  else none
 
 /-- Apply an optional write to a playfield. -/
 def applyWrite (g : Grid w h) : Option (ℕ × ℕ × Char) → Grid w h

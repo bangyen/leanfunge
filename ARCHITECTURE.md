@@ -155,6 +155,10 @@ project convention that `Core` files contain only definitions.
   (`run_cell_invariant`), and the playfield after any number of steps is the
   initial playfield with the run's accumulated put writes (`runWrites`)
   applied in order (`run_grid_writes`).
+- `Theory/ArrayGrid.lean`: the array-backed playfield used by the command-line
+  interpreter. `Grid.put` wraps the cell function in a new closure each time, so
+  reads slow down as a run writes. `ofArray_toArray` and `step_grid_ofArray`
+  show that mirroring each write in an array gives an *equal* playfield.
 - `Theory/Memory.lean`: the memory model of the example programs. A playfield
   with no put instruction anywhere (`gridNoPut`) is unchanged across any run
   (`run_grid_invariant_of_noPut`), which proves the quine never modifies
@@ -330,6 +334,9 @@ verify the loop programs without hitting the default recursion limit.
   Invariance, Random, Parser, Output, Run, Termination, Completeness,
   Undecidable).
 - `LeanFunge/Examples`: Verified example programs.
+- `LeanFunge/Cli.lean`, `Main.lean`: The `befunge` executable. It performs
+  input and output around `step`, fetching input one line at a time when a step
+  needs it.
 - `Tests`: Executable `example` statements that re-assert the theorems.
 - `scripts`: Repository guard checks (naming, imports, copyright, formatting).
 

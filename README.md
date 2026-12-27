@@ -5,7 +5,7 @@
 [![CI](https://github.com/bangyen/leanfunge/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/bangyen/leanfunge/actions/workflows/lean_action_ci.yml)
 [![Lean 4 Version](https://img.shields.io/badge/Lean-4.28.0-blue.svg)](https://leanprover.github.io/)
 [![Mathlib4](https://img.shields.io/badge/Mathlib-4-brightgreen.svg)](https://github.com/leanprover-community/mathlib4)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-yellow.svg)](LICENSE)
 
 LeanFunge constructs a fully machine-checked, executable formalization of the
 [Befunge-93](https://en.wikipedia.org/wiki/Befunge) esolang in the
@@ -16,6 +16,13 @@ underflow, `p`/`g` coordinate order, wrapping behavior, input at end-of-file).
 LeanFunge pins down one precise, total, deterministic formalization — every
 transition of the interpreter is a pure Lean function — and then proves
 theorems about it.
+
+> [!NOTE]
+> The playfield size is a parameter, not the standard 80×25, and stack cells
+> are unbounded integers. The Turing-completeness and undecidability results
+> rely on both, and each takes one classical fact as given: that two-counter
+> machines are universal. They say nothing about a fixed 80×25 playfield or
+> machine-word cells.
 
 ## Try a tiny verified program
 
@@ -140,11 +147,17 @@ unspecified; LeanFunge makes the following choices, all documented in
 
 - **Toroidal playfield**: coordinates are reduced modulo the playfield size on
   every access, so the playfield is a torus. The pointer is likewise reduced on
-  every move, so it never leaves the grid.
+  every move, so it never leaves the grid. Negative `p`/`g` coordinates wrap
+  too: `-1` is the last column or row.
 - **Stack underflow**: popping an empty stack yields `0`, and a binary
   operation on a short stack fills its missing operands with `0`.
 - **Division by zero**: `/` by zero pushes `0`, while `%` by zero pushes the
   dividend unchanged, inheriting Lean's `Int` conventions.
+- **Negative division**: `/` and `%` are Euclidean, so the remainder is never
+  negative: `-7 / 2` is `-4` and `-7 % 2` is `1`. The C reference interpreter
+  truncates instead, giving `-3` and `-1`.
+- **`.` output**: `.` prints only the digits (and a leading `-`), without the
+  trailing space that the C reference interpreter adds.
 - **`p`/`g` argument order**: coordinates are popped as `y` then `x`, then the
   value, matching the Funge-98 convention.
 - **Input**: `~` consumes from an explicit input stream (pushing `0` at EOF);

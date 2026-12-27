@@ -182,6 +182,10 @@ concrete examples, including a `decide`-verified transfer-program run.
 
 What is *not* claimed:
 
+- **Anything about a fixed 80×25 playfield.** The compiled playfield grows with
+  the machine's program, and the simulation stores the counters in one
+  unbounded integer on the stack. Implementations with the standard playfield
+  size or machine-word cells are outside the result.
 - **The classical universality of two-counter machines.** That 2CMs can
   simulate Turing machines is a classical result not present in mathlib. This
   development stops at the (machine-checked) simulation of 2CMs on Befunge-93

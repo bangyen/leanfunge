@@ -39,6 +39,8 @@ Accessors reduce coordinates modulo `w`/`h`:
 
 - `Grid.get g x y` reads `g.cells (y % h) (x % w)`.
 - `Grid.put g x y c` writes the wrapped coordinate `(y % h, x % w)`.
+- `Grid.wrapCoord n x` wraps a signed coordinate into `0, …, n - 1`. `p` and `g`
+  apply it to the values they pop, so `-1` addresses the last column or row.
 
 Because every access is modulo the playfield size, the playfield is a torus and
 `p`/`g` may address any cell regardless of the program's bounding box.
@@ -77,7 +79,8 @@ and `halts s` asserts that some finite `run` reaches `none`.
 > four directions at a `?` outside string mode. The executable interpreter
 > fixes `?` to "keep the current direction" — one of the relation's possible
 > outcomes — and `Theory.Random` proves this interpreter is a sound refinement
-> of `stepRel`. Every verified example is deterministic.
+> of `stepRel`. Every verified example except
+> `Random` is deterministic.
 
 > [!NOTE]
 > `~` consumes the head of the input stream and pushes its code (`0` at EOF).
@@ -96,7 +99,8 @@ project convention that `Core` files contain only definitions.
   empty or one-element stack (`pop_nil` through `applyBinary_singleton`),
   which fill missing operands with `0`. These proofs are definitional
   (`rfl`).
-- `Theory/Grid.lean`: `get_put_self`, `put_put`, and `get_put_other` —
+- `Theory/Grid.lean`: the `wrapCoord` lemmas for signed coordinates, and
+  `get_put_self`, `put_put`, and `get_put_other` —
   algebra of the self-modifying playfield. The proofs expose the `if`/`dite`
   behind `put` with `change`, then reason with `dif_pos`/`dif_neg`.
   `ofRows_cells_out_of_rows` and `ofRows_cells_out_of_col` prove that the
@@ -315,7 +319,7 @@ the `|` exits upward to `@` when the counter reaches zero while the loop body
 runs downward, multiplies/prints, decrements, and stores the counter back.
 
 Because `run n` evaluations can be deep (130+ steps), the project raises
-`maxRecDepth` to `10000` in `lakefile.toml` so the kernel `decide` tactic can
+`maxRecDepth` to `20000` in `lakefile.toml` so the kernel `decide` tactic can
 verify the loop programs without hitting the default recursion limit.
 
 ## Project Structure

@@ -13,6 +13,18 @@ namespace LeanFunge.Tests
 
 open LeanFunge
 
+example (n : ℕ) {x : Int} (hx : 0 ≤ x) : Grid.wrapCoord n x = Int.toNat x % n :=
+  Grid.wrapCoord_of_nonneg n hx
+
+example {n : ℕ} (hn : 0 < n) : Grid.wrapCoord n (-1) = n - 1 :=
+  Grid.wrapCoord_neg_one hn
+
+example (n : ℕ) (x : Int) : Grid.wrapCoord n (x + n) = Grid.wrapCoord n x :=
+  Grid.wrapCoord_add_size n x
+
+example {n : ℕ} (hn : 0 < n) (x : Int) : Grid.wrapCoord n x < n :=
+  Grid.wrapCoord_lt hn x
+
 example (g : Grid w h) (x y : ℕ) (c : Char) :
     Grid.get (Grid.put g x y c) x y = c :=
   Grid.get_put_self g x y c
@@ -36,8 +48,9 @@ example (row : List Char) (hx : row.length ≤ x) :
 
 example (g : Grid w h) (y x v : Int) (hvalid : (Int.toNat v).isValidChar) (hv : 0 ≤ v) :
     Int.ofNat
-        ((Grid.put g (Int.toNat x) (Int.toNat y) (Char.ofNat (Int.toNat v))).get (Int.toNat x)
-            (Int.toNat y)).toNat = v :=
+        ((Grid.put g (Grid.wrapCoord w x) (Grid.wrapCoord h y)
+          (Char.ofNat (Int.toNat v))).get (Grid.wrapCoord w x)
+            (Grid.wrapCoord h y)).toNat = v :=
   Grid.put_get_roundtrip g y x v hvalid hv
 
 example (g : Grid w h) (x y : ℕ) (c : Char) :

@@ -24,7 +24,8 @@ example {w h : ℕ} (s : State w h) (instr : Instruction) (hne : instr ≠ .put)
 
 example {w h : ℕ} (s : State w h) (y x v : Int) (rest : Stack)
     (hstack : s.stack = y :: x :: v :: rest) :
-    Grid.get (stepState s .put).grid (Int.toNat x) (Int.toNat y) = Char.ofNat (Int.toNat v) :=
+    Grid.get (stepState s .put).grid (Grid.wrapCoord w x) (Grid.wrapCoord h y)
+      = Char.ofNat (Int.toNat v) :=
   step_put_grid s y x v rest hstack
 
 end LeanFunge.Tests

@@ -11,6 +11,7 @@ import Mathlib.Data.Nat.Notation
 ## Main definitions
 
 * `Grid`: A `w`×`h` playfield of characters.
+* `Grid.wrapCoord`: Wrap a signed coordinate onto the torus.
 * `Grid.get`: Read the cell at wrapped coordinates.
 * `Grid.put`: Write a character at wrapped coordinates.
 * `Grid.space`: The all-space playfield.
@@ -26,6 +27,11 @@ structure Grid (w h : ℕ) where
   cells : ℕ → ℕ → Char
 
 namespace Grid
+
+/-- Wrap a signed coordinate into `0, …, n - 1`. The remainder is Euclidean, so
+    `-1` addresses the last cell rather than being clamped to the first. -/
+def wrapCoord (n : ℕ) (x : Int) : ℕ :=
+  Int.toNat (x % (n : Int))
 
 /-- Read the cell at `(x, y)`, wrapping into the `w`×`h` playfield. -/
 def get (g : Grid w h) (x y : ℕ) : Char :=

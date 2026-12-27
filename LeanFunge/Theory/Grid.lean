@@ -13,6 +13,10 @@ import Mathlib.Data.Nat.Notation
 
 ## Theorems
 
+* `wrapCoord_of_nonneg`: A non-negative coordinate wraps by `ℕ` remainder.
+* `wrapCoord_neg_one`: Coordinate `-1` is the last cell.
+* `wrapCoord_add_size`: Shifting a coordinate by the size changes nothing.
+* `wrapCoord_lt`: A wrapped coordinate is in range.
 * `get_put_self`: Reading a cell immediately after writing returns the value.
 * `put_put`: Writing twice is the same as writing only the last value.
 * `get_put_other`: Writing to one cell does not disturb distinct cells.
@@ -26,6 +30,33 @@ import Mathlib.Data.Nat.Notation
 
 namespace LeanFunge
 namespace Grid
+
+/-- A non-negative coordinate wraps by the ordinary remainder. -/
+theorem wrapCoord_of_nonneg (n : ℕ) {x : Int} (hx : 0 ≤ x) :
+    wrapCoord n x = Int.toNat x % n := by
+  obtain ⟨k, rfl⟩ := Int.eq_ofNat_of_zero_le hx
+  rfl
+
+/-- Coordinate `-1` is the last cell. -/
+theorem wrapCoord_neg_one {n : ℕ} (hn : 0 < n) : wrapCoord n (-1) = n - 1 := by
+  unfold wrapCoord
+  have h : (-1 : Int) % (n : Int) = (n : Int) - 1 := by
+    rw [← Int.add_emod_right, Int.emod_eq_of_lt (by omega) (by omega)]
+    omega
+  omega
+
+/-- Shifting a coordinate by the playfield size addresses the same cell. -/
+theorem wrapCoord_add_size (n : ℕ) (x : Int) :
+    wrapCoord n (x + n) = wrapCoord n x := by
+  unfold wrapCoord
+  rw [Int.add_emod_right]
+
+/-- A wrapped coordinate is in range. -/
+theorem wrapCoord_lt {n : ℕ} (hn : 0 < n) (x : Int) : wrapCoord n x < n := by
+  unfold wrapCoord
+  have h0 := Int.emod_nonneg x (show (n : Int) ≠ 0 by omega)
+  have h1 := Int.emod_lt_of_pos x (show (0 : Int) < n by omega)
+  omega
 
 /-- Reading a cell immediately after writing returns the value. -/
 theorem get_put_self (g : Grid w h) (x y : ℕ) (c : Char) :
@@ -79,12 +110,14 @@ theorem get_put_other (g : Grid w h) (x1 y1 x2 y2 : ℕ) (c : Char)
 theorem put_get_roundtrip {w h : ℕ} (g : Grid w h) (y x v : Int)
     (hvalid : (Int.toNat v).isValidChar) (hv : 0 ≤ v) :
     Int.ofNat
-        ((Grid.put g (Int.toNat x) (Int.toNat y) (Char.ofNat (Int.toNat v))).get (Int.toNat x)
-            (Int.toNat y)).toNat = v := by
+        ((Grid.put g (Grid.wrapCoord w x) (Grid.wrapCoord h y)
+          (Char.ofNat (Int.toNat v))).get (Grid.wrapCoord w x)
+            (Grid.wrapCoord h y)).toNat = v := by
   have hcode :
-      (Grid.put g (Int.toNat x) (Int.toNat y) (Char.ofNat (Int.toNat v))).get (Int.toNat x)
-        (Int.toNat y) = Char.ofNat (Int.toNat v) :=
-    Grid.get_put_self g (Int.toNat x) (Int.toNat y) (Char.ofNat (Int.toNat v))
+      (Grid.put g (Grid.wrapCoord w x) (Grid.wrapCoord h y)
+        (Char.ofNat (Int.toNat v))).get (Grid.wrapCoord w x)
+        (Grid.wrapCoord h y) = Char.ofNat (Int.toNat v) :=
+    Grid.get_put_self g (Grid.wrapCoord w x) (Grid.wrapCoord h y) (Char.ofNat (Int.toNat v))
   rw [hcode]
   rw [Char.toNat_ofNat (Int.toNat v), if_pos hvalid]
   change (Int.toNat v : Int) = v

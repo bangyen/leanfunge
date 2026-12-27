@@ -94,14 +94,14 @@ theorem run_grid_invariant (s : State w h) (n : ℕ) (s' : State w h)
         exact (step_grid_of_stepPreservesGrid hstep (hno n (Nat.le_succ n) sₙ hrun)).trans hsₙ
 
 /-- The x-coordinate written by a `p` step from `s`: the second value popped
-    off the stack. -/
+    off the stack, wrapped onto the torus. -/
 def putX (s : State w h) : ℕ :=
-  Int.toNat (Stack.pop (Stack.pop s.stack).1).2
+  Grid.wrapCoord w (Stack.pop (Stack.pop s.stack).1).2
 
 /-- The y-coordinate written by a `p` step from `s`: the first value popped
-    off the stack. -/
+    off the stack, wrapped onto the torus. -/
 def putY (s : State w h) : ℕ :=
-  Int.toNat (Stack.pop s.stack).2
+  Grid.wrapCoord h (Stack.pop s.stack).2
 
 /-- The character written by a `p` step from `s`: the third value popped off
     the stack, as a character. -/

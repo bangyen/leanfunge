@@ -44,11 +44,14 @@ theorem stepState_grid_of_ne_put (s : State w h) (instr : Instruction) (hne : in
     playfield size), so a subsequent `g` reads it back. -/
 theorem step_put_grid (s : State w h) (y x v : Int) (rest : Stack)
     (hstack : s.stack = y :: x :: v :: rest) :
-    Grid.get (stepState s .put).grid (Int.toNat x) (Int.toNat y) = Char.ofNat (Int.toNat v) := by
+    Grid.get (stepState s .put).grid (Grid.wrapCoord w x) (Grid.wrapCoord h y)
+      = Char.ofNat (Int.toNat v) := by
   unfold stepState
   rw [hstack]
-  change Grid.get (Grid.put s.grid (Int.toNat x) (Int.toNat y) (Char.ofNat (Int.toNat v)))
-      (Int.toNat x) (Int.toNat y) = Char.ofNat (Int.toNat v)
-  exact Grid.get_put_self s.grid (Int.toNat x) (Int.toNat y) (Char.ofNat (Int.toNat v))
+  change Grid.get (Grid.put s.grid (Grid.wrapCoord w x) (Grid.wrapCoord h y)
+    (Char.ofNat (Int.toNat v)))
+      (Grid.wrapCoord w x) (Grid.wrapCoord h y) = Char.ofNat (Int.toNat v)
+  exact Grid.get_put_self s.grid (Grid.wrapCoord w x) (Grid.wrapCoord h y)
+    (Char.ofNat (Int.toNat v))
 
 end LeanFunge

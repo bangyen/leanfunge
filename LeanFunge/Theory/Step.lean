@@ -224,7 +224,7 @@ theorem step_put (s : State w h) (hm : s.stringMode = false)
     (hcell : s.grid.get s.pc.1 s.pc.2 = 'p') (y x v : Int) (rest : Stack)
     (hstack : s.stack = y :: x :: v :: rest) :
     step s = some { s with
-      grid := Grid.put s.grid (Int.toNat x) (Int.toNat y) (Char.ofNat (Int.toNat v)),
+      grid := Grid.put s.grid (Grid.wrapCoord w x) (Grid.wrapCoord h y) (Char.ofNat (Int.toNat v)),
       stack := rest, pc := stepPos w h s.dir s.pc } := by
   unfold step
   simp only [decodeChar, stepState, Stack.pop, hm, hcell, hstack]
@@ -234,7 +234,8 @@ theorem step_get (s : State w h) (hm : s.stringMode = false)
     (hcell : s.grid.get s.pc.1 s.pc.2 = 'g') (y x : Int) (rest : Stack)
     (hstack : s.stack = y :: x :: rest) :
     step s = some { s with
-      stack := Stack.push rest (Int.ofNat (s.grid.get (Int.toNat x) (Int.toNat y)).toNat),
+      stack := Stack.push rest (Int.ofNat (s.grid.get (Grid.wrapCoord w x)
+        (Grid.wrapCoord h y)).toNat),
       pc := stepPos w h s.dir s.pc } := by
   unfold step
   simp only [decodeChar, stepState, Stack.pop, hm, hcell, hstack]

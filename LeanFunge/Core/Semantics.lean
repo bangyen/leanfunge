@@ -90,14 +90,16 @@ def stepState (s : State w h) (instr : Instruction) : State w h :=
       let (s2, x) := Stack.pop s1
       let (s3, v) := Stack.pop s2
       { s with
-        grid := Grid.put s.grid (Int.toNat x) (Int.toNat y) (Char.ofNat (Int.toNat v)),
+        grid := Grid.put s.grid (Grid.wrapCoord w x) (Grid.wrapCoord h y)
+          (Char.ofNat (Int.toNat v)),
         stack := s3,
         pc := stepPos w h s.dir s.pc }
   | .get =>
       let (s1, y) := Stack.pop s.stack
       let (s2, x) := Stack.pop s1
       { s with
-        stack := Stack.push s2 (Int.ofNat (s.grid.get (Int.toNat x) (Int.toNat y)).toNat),
+        stack := Stack.push s2 (Int.ofNat (s.grid.get (Grid.wrapCoord w x)
+          (Grid.wrapCoord h y)).toNat),
         pc := stepPos w h s.dir s.pc }
   | .inputInt =>
       let (rest, v) := parseInt s.input

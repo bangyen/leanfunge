@@ -84,8 +84,8 @@ and `halts s` asserts that some finite `run` reaches `none`.
 
 > [!NOTE]
 > `~` consumes the head of the input stream and pushes its code (`0` at EOF).
-> `&` parses a decimal integer from the input stream: leading spaces are
-> skipped, an optional `-` sign is honored, and a maximal run of digits is
+> `&` parses a decimal integer from the input stream: leading whitespace,
+> including line breaks, is skipped, an optional `-` sign is honored, and a maximal run of digits is
 > consumed (`Core/Parser`). `Theory/Parser` proves that interpreting a
 > number's decimal digits reconstructs the number.
 

@@ -29,6 +29,12 @@ example : parseInt (String.toList "42") = ([], 42) := by
 example : parseInt (String.toList " 5") = ([], 5) := by
   decide
 
+example : parseInt (String.toList "\r\n\t 5\n6") = (String.toList "\n6", 5) := by
+  decide
+
+example : parseInt (String.toList " \n") = ([], 0) := by
+  decide
+
 example : parseInt (String.toList "5x") = (String.toList "x", 5) := by
   decide
 
@@ -50,7 +56,7 @@ example (ds : List Char) :
   takeDigits_all_digits ds
 
 example (ds : List Char) :
-    (∀ c ∈ ds, c ≠ ' ') → skipSpaces ds = ds :=
+    (∀ c ∈ ds, c.isWhitespace = false) → skipSpaces ds = ds :=
   skipSpaces_no_space ds
 
 example (n : Nat) :

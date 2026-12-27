@@ -71,8 +71,7 @@ if the program needs it.
 
 The interpreter follows the [design choices](#scope--limitations) below, so some
 programs behave differently than elsewhere. In particular, `?` always keeps the
-current direction, and `&` skips spaces but not line breaks: to read numbers on
-separate lines, consume each break with `~$`.
+current direction.
 
 The playfield is held in an array for speed.
 [`step_grid_ofArray`](LeanFunge/Theory/ArrayGrid.lean) proves that this array
@@ -186,8 +185,8 @@ unspecified; LeanFunge makes the following choices, all documented in
 - **`p`/`g` argument order**: coordinates are popped as `y` then `x`, then the
   value, matching the Funge-98 convention.
 - **Input**: `~` consumes from an explicit input stream (pushing `0` at EOF);
-  `&` parses a decimal integer from the stream (skipping leading spaces and
-  handling an optional `-` sign), leaving the remaining input for later.
+  `&` parses a decimal integer from the stream (skipping leading whitespace,
+  including line breaks, and handling an optional `-` sign), leaving the remaining input for later.
 - **`?` (random)**: the executable interpreter fixes `?` to "keep the current
   direction", which is one of the possible outcomes of the nondeterministic
   instruction. The full nondeterminism is captured by the transition relation

@@ -27,16 +27,18 @@ import Mathlib.Data.Nat.Init
   number returns the original number.
 * `takeDigits_all_digits`: `takeDigits` consumes the whole stream when every
   character is a digit.
-* `skipSpaces_no_space`: `skipSpaces` leaves a stream without spaces unchanged.
+* `isWhitespace_of_isDigitChar`: A digit is not whitespace.
+* `skipSpaces_no_space`: `skipSpaces` leaves a stream without whitespace
+  unchanged.
 * `parseInt_natDigits`: Parsing the digit characters of a natural number
   consumes everything and reconstructs the number.
 * `skipSpaces_suffix`: `skipSpaces` returns a suffix of the input stream.
 * `takeDigits_suffix`: `takeDigits` returns the leading digits and the rest,
   a suffix of the input.
-* `parseInt_skip_nil`: Parsing an all-space input consumes everything and
+* `parseInt_skip_nil`: Parsing an all-whitespace input consumes everything and
   yields the value zero.
 * `parseInt_skip_digits`: Parsing a non-negative input consumes the leading
-  digits after skipping spaces.
+  digits after skipping whitespace.
 * `parseInt_skip_minus_zero`: A minus sign with no following digits leaves
   the stream unchanged.
 * `parseInt_skip_minus`: A minus sign with digits consumes the sign and the
@@ -151,16 +153,27 @@ theorem takeDigits_all_digits (ds : List Char) :
       rw [if_pos hc]
       rw [ih hcs]
 
-/-- `skipSpaces` leaves a stream without spaces unchanged. -/
+/-- A digit is not whitespace. -/
+theorem isWhitespace_of_isDigitChar {c : Char} (h : isDigitChar c) :
+    c.isWhitespace = false := by
+  cases hw : c.isWhitespace with
+  | false => rfl
+  | true =>
+      unfold Char.isWhitespace at hw
+      simp only [Bool.or_eq_true, decide_eq_true_eq] at hw
+      unfold isDigitChar at h
+      rcases hw with ((rfl | rfl) | rfl) | rfl <;> exact absurd h (by decide)
+
+/-- `skipSpaces` leaves a stream without whitespace unchanged. -/
 theorem skipSpaces_no_space (ds : List Char) :
-    (∀ c ∈ ds, c ≠ ' ') → skipSpaces ds = ds := by
+    (∀ c ∈ ds, c.isWhitespace = false) → skipSpaces ds = ds := by
   induction ds with
   | nil => intro h; rfl
   | cons c cs ih =>
       intro h
-      have hc : c ≠ ' ' := h c (by simp only [List.mem_cons, true_or])
+      have hc : c.isWhitespace = false := h c (by simp only [List.mem_cons, true_or])
       unfold skipSpaces
-      rw [if_neg hc]
+      rw [if_neg (Bool.eq_false_iff.mp hc)]
 
 /-- Parsing the digit characters of a natural number consumes everything and
     reconstructs the number. -/
@@ -177,14 +190,8 @@ theorem parseInt_natDigits (n : Nat) :
     rw [Char.toNat_ofNat]
     simp only [hvalid, ↓reduceIte, Nat.le_add_left, Nat.reduceLeDiff, true_and, ge_iff_le]
     omega
-  have hnoSpace : ∀ c ∈ natDigits n |>.map digitChar, c ≠ ' ' := by
-    intro c hc hspace
-    have hb := hdigits c hc
-    rw [hspace] at hb
-    unfold isDigitChar at hb
-    have hb' : ' '.toNat = 32 := by decide
-    rw [hb'] at hb
-    omega
+  have hnoSpace : ∀ c ∈ natDigits n |>.map digitChar, c.isWhitespace = false :=
+    fun c hc => isWhitespace_of_isDigitChar (hdigits c hc)
   unfold parseInt
   rw [skipSpaces_no_space _ hnoSpace]
   have htake : takeDigits (natDigits n |>.map digitChar) =
@@ -234,15 +241,12 @@ theorem skipSpaces_suffix (input : List Char) :
   induction input with
   | nil => exact ⟨[], rfl⟩
   | cons c rest ih =>
-      by_cases hc : c = ' '
-      · rw [hc]
-        rcases ih with ⟨pre, hpre⟩
+      unfold skipSpaces
+      by_cases hc : c.isWhitespace = true
+      · rcases ih with ⟨pre, hpre⟩
         refine ⟨c :: pre, ?_⟩
-        simp only [↓Char.isValue, hc, skipSpaces, ↓reduceIte, List.cons_append, List.cons.injEq,
-          true_and]
-        rw [← hpre]
-      · refine ⟨[], ?_⟩
-        simp only [skipSpaces, hc, ↓Char.isValue, ↓reduceIte, List.nil_append]
+        rw [if_pos hc, List.cons_append, ← hpre]
+      · exact ⟨[], (if_neg hc).symm⟩
 
 /-- `takeDigits` returns the leading digits and the rest, which is a suffix of
     the input. -/
@@ -261,7 +265,7 @@ theorem takeDigits_suffix (input : List Char) :
         rw [if_neg hc]
         rfl
 
-/-- Parsing an all-space input consumes everything and yields `0`. -/
+/-- Parsing an all-whitespace input consumes everything and yields `0`. -/
 theorem parseInt_skip_nil (input : List Char) (hsp : skipSpaces input = []) :
     parseInt input = ([], 0) := by
   unfold parseInt
@@ -269,7 +273,7 @@ theorem parseInt_skip_nil (input : List Char) (hsp : skipSpaces input = []) :
   rfl
 
 /-- Parsing a non-negative input leaves the digit-run remainder: the parse
-    consumes the leading digits of the stream after skipping spaces. -/
+    consumes the leading digits of the stream after skipping whitespace. -/
 theorem parseInt_skip_digits (input : List Char) (c : Char) (rest : List Char)
     (hsp : skipSpaces input = c :: rest) (hc : c ≠ '-') :
     parseInt input =

@@ -77,11 +77,13 @@ def gridHeight (rows : List (List Char)) : ℕ :=
 def loadGrid (rows : List (List Char)) : Grid (gridWidth rows) (gridHeight rows) :=
   Grid.ofRows _ _ rows
 
-/-- Whether the next step reads input that has not been fetched yet. -/
+/-- Whether the next step may read past the input fetched so far: `~` needs a
+    character, and `&` one that is not whitespace. -/
 def needsInput (s : State w h) : Bool :=
-  !s.stringMode && s.input.isEmpty &&
+  !s.stringMode &&
     match decodeChar (s.grid.get s.pc.1 s.pc.2) with
-    | .inputInt | .inputChar => true
+    | .inputInt => s.input.all Char.isWhitespace
+    | .inputChar => s.input.isEmpty
     | _ => false
 
 /-- How a run ended. -/
@@ -91,9 +93,9 @@ inductive Outcome where
 
 /-- Run up to `fuel` steps, printing output as it is produced. Input is fetched
     a line at a time, only when a step needs it, so prompts appear before the
-    program waits; `eof` records that the stream is exhausted. No instruction
-    reads past the end of a line, so this agrees with supplying all of the
-    input up front.
+    program waits; `eof` records that the stream is exhausted. Once `&`
+    reaches a character that is not whitespace, it stops by the end of that
+    line, so this agrees with supplying all of the input up front.
 
     `cells` holds the current playfield as an array, over the initial playfield
     `start`. By `LeanFunge.step_grid_ofArray`, swapping it in after a `p` leaves
@@ -105,11 +107,11 @@ def runLoop (stdin stdout : IO.FS.Stream) (start : Grid w h) (fuel : ℕ)
   | fuel + 1 => do
       let mut s := s
       let mut eof := eof
-      if !eof && needsInput s then
+      while !eof && needsInput s do
         stdout.flush
         let line ← stdin.getLine
         eof := line.isEmpty
-        s := { s with input := line.toList }
+        s := { s with input := s.input ++ line.toList }
       let write := stepWrite s
       let printed := s.output.rawEndPos
       match step s with

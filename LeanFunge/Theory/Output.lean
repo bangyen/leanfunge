@@ -122,19 +122,13 @@ theorem parseInt_formatNat (n : Nat) : parseInt (Nat.toDigits 10 n) = ([], (n : 
     negated value. -/
 theorem parseInt_neg_of_digits (ds : List Char) (hdigits : ∀ c ∈ ds, isDigitChar c)
     (hne : ds ≠ []) : parseInt ('-' :: ds) = ([], -Int.ofNat (digitsValue ds)) := by
-  have hnoSpace' : ∀ c ∈ ('-' :: ds), c ≠ ' ' := by
+  have hnoSpace' : ∀ c ∈ ('-' :: ds), c.isWhitespace = false := by
     intro c hc
     rw [List.mem_cons] at hc
     rcases hc with hc | hc
     · rw [hc]
       decide
-    · intro hspace
-      have hb := hdigits c hc
-      rw [hspace] at hb
-      unfold isDigitChar at hb
-      have hb' : ' '.toNat = 32 := by decide
-      rw [hb'] at hb
-      omega
+    · exact isWhitespace_of_isDigitChar (hdigits c hc)
   unfold parseInt
   simp only [skipSpaces_no_space _ hnoSpace', takeDigits_all_digits _ hdigits, hne]
   rfl

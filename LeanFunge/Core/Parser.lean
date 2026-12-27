@@ -14,7 +14,7 @@ import Mathlib.Data.Nat.Notation
 * `digitChar`: The digit character encoding of a decimal digit.
 * `takeDigits`: Split the leading decimal digits from an input stream.
 * `digitsValue`: The value of a list of digit characters.
-* `skipSpaces`: Drop leading spaces.
+* `skipSpaces`: Drop leading whitespace.
 * `parseInt`: Parse a (possibly negative) decimal integer from an input stream.
 * `natDigits`: The decimal digits of a natural number.
 * `natDigitsValue`: The value of a list of decimal digits.
@@ -43,16 +43,16 @@ def takeDigits (input : List Char) : List Char × List Char :=
 def digitsValue : List Char → Nat :=
   List.foldl (fun acc c => acc * 10 + digitValue c) 0
 
-/-- Drop leading spaces. -/
+/-- Drop leading whitespace: spaces, tabs, and line breaks. -/
 def skipSpaces : List Char → List Char :=
   fun input =>
     match input with
     | [] => []
-    | c :: rest => if c = ' ' then skipSpaces rest else input
+    | c :: rest => if c.isWhitespace then skipSpaces rest else input
 
 /-- Parse a (possibly negative) decimal integer from the front of an input
-    stream, returning the remaining stream and the value. Leading spaces are
-    skipped, and an empty digit run yields `0` without consuming input. -/
+    stream, returning the remaining stream and the value. Leading whitespace
+    is skipped, and an empty digit run yields `0` without consuming input. -/
 def parseInt (input : List Char) : List Char × Int :=
   let input' := skipSpaces input
   match input' with

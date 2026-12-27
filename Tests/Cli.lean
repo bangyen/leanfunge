@@ -64,10 +64,15 @@ run_cmd expectOutput "~,~,~,~.@" "a\nb" "a\nb0"
 
 run_cmd expectOutput "&.@" "" "0"
 
--- `&` skips spaces but not line breaks, so `~` has to consume the break.
-run_cmd expectOutput "&&..@" "1\n2\n" "01"
+-- `&` skips whitespace, fetching as many lines as it takes to find a number.
+run_cmd expectOutput "&&..@" "1\n2\n" "21"
 
-run_cmd expectOutput "&~$&..@" "1\n2\n" "21"
+run_cmd expectOutput "&&..@" "1\r\n\n \t\n-2" "-21"
+
+run_cmd expectOutput "&.@" "\n \n" "0"
+
+-- It leaves the line break after the number for `~`.
+run_cmd expectOutput "&~~,,.@" "1\nx" "x\n1"
 
 -- Characters in string mode are data, so `&` and `~` there read no input.
 run_cmd expectOutput "\"~&\",,@" "unused" "&~"

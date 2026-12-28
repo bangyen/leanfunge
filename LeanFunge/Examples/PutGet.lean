@@ -3,7 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
+module
+
+import all Init.Data.Repr
+public import LeanFunge.Core.Semantics
 
 /-!
 # Put and Get
@@ -21,6 +24,8 @@ retrieves it with `g`, demonstrating Befunge's self-modifying playfield.
 * `put_get_roundtrip`: After 8 steps the output is `5`.
 * `put_get_halts`: The program halts after 9 steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Completeness.PairEncoding
-import LeanFunge.Theory.Completeness.Routing
-import LeanFunge.Theory.Completeness.TwoCounter
-import Mathlib.Data.Nat.Notation
-import Mathlib.Tactic.Ring
+module
+
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Completeness.PairEncoding
+public import LeanFunge.Theory.Completeness.Routing
+public import LeanFunge.Theory.Completeness.TwoCounter
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Tactic.Ring
 
 /-!
 # The Block Layout Geometry
@@ -63,6 +65,8 @@ increasing.
 * `entryColumn_pos`: Every entry column is at least one: column zero is the
   boot column.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Run.Relational
-import Mathlib.Basic.ExistsUnique
-import Mathlib.Data.Nat.Notation
+module
+
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Run.Relational
+public import Mathlib.Basic.ExistsUnique
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Run-Level Halting Characterization
@@ -41,6 +43,8 @@ is well defined.
 * `halts_unique_final`: A halting run has a unique final state, reached at a
   unique step count — for a fixed program and input the output is determined.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

@@ -3,9 +3,12 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.Encodable
-import LeanFunge.Theory.Output
-import Mathlib.Tactic.Ring
+module
+
+import all Init.Data.Repr
+public import LeanFunge.Theory.Completeness.Encodable
+public import LeanFunge.Theory.Output
+public import Mathlib.Tactic.Ring
 
 /-!
 # Primitive Recursive Integers, Characters, and Parsing
@@ -43,6 +46,8 @@ numbers whose difference it is.
 * `primrec_natDigits`: The decimal digits of a number.
 * `primrec_toString`: The decimal text of a number.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

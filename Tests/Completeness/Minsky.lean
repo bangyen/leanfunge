@@ -3,7 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.Universal
+module
+
+import all Init.Data.Repr
+public import LeanFunge.Theory.Completeness.Universal
 
 /-!
 # Universality and Undecidability Tests
@@ -15,6 +18,8 @@ results are restated in full.
 
 * `tripleCode`: A machine that triples its first counter.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Tests
 
@@ -103,7 +108,8 @@ def tripleCode : CMProgram :=
 
 /-- Compiled, it reads 1 and prints 2. -/
 example : befungePrints (compileInput tripleCode) 1 "2" :=
-  compileInput_prints (n := 1) (x := 2) ⟨44, cm 8 9 0, by decide, by decide, rfl, rfl⟩
+  compileInput_prints (prog := tripleCode) (n := 1) (x := 2)
+    ⟨44, cm 8 9 0, by decide, by decide, rfl, rfl⟩
 
 /-- The decoding column takes both logarithms: `2 ^ 3 ^ 2 = 512` gives 2. -/
 example : colRun haltColumn 372 ⟨0, false, [512]⟩ = some ⟨56, false, [2]⟩ := by

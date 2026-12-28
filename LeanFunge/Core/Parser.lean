@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import Mathlib.Data.Nat.Notation
+module
+
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Integer Input Parsing
@@ -20,6 +22,8 @@ import Mathlib.Data.Nat.Notation
 * `natDigitsValue`: The value of a list of decimal digits.
 * `formatInt`: The decimal character encoding of an integer.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

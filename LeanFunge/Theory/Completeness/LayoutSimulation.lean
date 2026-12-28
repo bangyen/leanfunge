@@ -3,17 +3,20 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.ColumnRun
-import LeanFunge.Theory.Completeness.Layout
-import LeanFunge.Theory.Completeness.LayoutBlock
-import LeanFunge.Theory.Completeness.LayoutCells
-import LeanFunge.Theory.Completeness.LayoutCorridor
-import LeanFunge.Theory.Completeness.LayoutRouting
-import LeanFunge.Theory.Completeness.PairEncoding
-import LeanFunge.Theory.Completeness.TwoCounter
-import LeanFunge.Theory.Run.Relational
-import LeanFunge.Theory.Step
-import Mathlib.Tactic
+module
+
+import all Init.Data.Repr
+public import LeanFunge.Theory.Completeness.ColumnRun
+public import LeanFunge.Theory.Completeness.Layout
+public import LeanFunge.Theory.Completeness.LayoutBlock
+public import LeanFunge.Theory.Completeness.LayoutCells
+public import LeanFunge.Theory.Completeness.LayoutCorridor
+public import LeanFunge.Theory.Completeness.LayoutRouting
+public import LeanFunge.Theory.Completeness.PairEncoding
+public import LeanFunge.Theory.Completeness.TwoCounter
+public import LeanFunge.Theory.Run.Relational
+public import LeanFunge.Theory.Step
+public import Mathlib.Tactic
 /-!
 # The Simulation of Two-Counter Machines
 
@@ -121,6 +124,8 @@ position and stack, and lift halting from the machine to the playfield.
 * `simulation_output`: The playfield prints the encoding of the last state.
 
 -/
+
+@[expose] public section
 namespace LeanFunge
 
 namespace Completeness

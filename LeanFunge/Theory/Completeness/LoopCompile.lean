@@ -3,10 +3,13 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.LoopProgram
-import LeanFunge.Theory.Completeness.TwoCounter
-import Mathlib.Algebra.BigOperators.Associated
-import Mathlib.NumberTheory.PrimeCounting
+module
+
+public import LeanFunge.Theory.Completeness.LoopProgram
+public import LeanFunge.Theory.Completeness.TwoCounter
+public import Mathlib.Algebra.BigOperators.Associated
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.NumberTheory.PrimeCounting
 
 /-!
 # Compiling Loop Programs to Two Counters
@@ -65,6 +68,8 @@ divides by its prime, or restores the number if it does not divide.
 * `reaches_loop_exit`: Leaving a compiled loop.
 * `reaches_loopCode`: The compiled code does what the loop program does.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

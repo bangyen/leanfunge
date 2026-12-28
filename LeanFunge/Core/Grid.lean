@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import Mathlib.Data.Nat.Notation
+module
+
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # The Playfield
@@ -20,6 +22,8 @@ import Mathlib.Data.Nat.Notation
 * `Grid.toArray`: The in-range cells of a playfield as an array.
 * `Grid.putArray`: The array counterpart of `Grid.put`.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

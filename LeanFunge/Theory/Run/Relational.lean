@@ -3,8 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Random
+module
+
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Random
 
 /-!
 # Multi-Step Relational Semantics
@@ -22,6 +24,8 @@ import LeanFunge.Theory.Random
 * `runRel_append`: Relational runs compose across an intermediate live state.
 * `run_append`: Deterministic runs compose across an intermediate state.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
+module
+
+public import LeanFunge.Core.Semantics
 
 /-!
 # Factorial
@@ -24,6 +26,8 @@ zero, leaving `6` on the stack.
 * `factorial_stack`: After 133 steps the stack is `[6]`.
 * `factorial_halts`: The program halts after 134 steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

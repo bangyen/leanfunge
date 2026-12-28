@@ -3,8 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Direction
-import Mathlib.Data.Nat.Notation
+module
+
+public import LeanFunge.Core.Direction
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Toroidal Wrapping
@@ -21,6 +23,8 @@ import Mathlib.Data.Nat.Notation
 * `runPos_up`: Iterating upward steps lands at the modular row.
 * `runPos_left`: Iterating leftward steps lands at the modular column.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import Mathlib.Computability.Primrec.List
+module
+
+public import Mathlib.Computability.Primrec.List
 
 /-!
 # Loop Programs
@@ -42,6 +44,8 @@ code.
 * `computes_prec`: Primitive recursions are computed.
 * `computes_of_primrec'`: Every primitive recursive function is computed.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

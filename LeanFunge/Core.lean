@@ -3,13 +3,15 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Direction
-import LeanFunge.Core.Grid
-import LeanFunge.Core.Instruction
-import LeanFunge.Core.Parser
-import LeanFunge.Core.Semantics
-import LeanFunge.Core.Stack
-import LeanFunge.Core.State
+module
+
+public import LeanFunge.Core.Direction
+public import LeanFunge.Core.Grid
+public import LeanFunge.Core.Instruction
+public import LeanFunge.Core.Parser
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Core.Stack
+public import LeanFunge.Core.State
 
 /-!
 # Core Aggregator

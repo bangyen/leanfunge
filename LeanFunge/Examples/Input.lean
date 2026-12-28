@@ -3,7 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
+module
+
+import all Init.Data.Repr
+public import LeanFunge.Core.Semantics
 
 /-!
 # Integer Input
@@ -26,6 +29,8 @@ Programs that read a decimal integer with `&` from the input stream.
 * `neg_stack`: After 1 step the stack top is `-3`.
 * `neg_halts`: The program halts after 2 steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.Layout
-import LeanFunge.Theory.Completeness.Routing
-import LeanFunge.Theory.Grid
-import LeanFunge.Theory.Run.Relational
-import LeanFunge.Theory.Step
-import Mathlib.Tactic
+module
+
+public import LeanFunge.Theory.Completeness.Layout
+public import LeanFunge.Theory.Completeness.Routing
+public import LeanFunge.Theory.Grid
+public import LeanFunge.Theory.Run.Relational
+public import LeanFunge.Theory.Step
+public import Mathlib.Tactic
 /-!
 # The Generated Playfield Cell Lookup
 
@@ -101,6 +103,8 @@ blocks, and the header corridors all miss the position.
 * `lastCellAt_skip_col_mod`: A lookup at column zero skips every cell whose
   column is nonzero modulo the width.
 -/
+
+@[expose] public section
 namespace LeanFunge
 
 namespace Completeness

@@ -3,11 +3,13 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Direction
-import LeanFunge.Core.Grid
-import LeanFunge.Core.Instruction
-import LeanFunge.Core.Stack
-import Mathlib.Data.Nat.Notation
+module
+
+public import LeanFunge.Core.Direction
+public import LeanFunge.Core.Grid
+public import LeanFunge.Core.Instruction
+public import LeanFunge.Core.Stack
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # The Interpreter State
@@ -17,6 +19,8 @@ import Mathlib.Data.Nat.Notation
 * `State`: The complete state of a running Befunge program.
 * `State.init`: The initial state.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

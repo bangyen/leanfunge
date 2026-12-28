@@ -3,11 +3,14 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Output
-import LeanFunge.Theory.Run.Relational
-import LeanFunge.Theory.Step
-import Mathlib.Data.Nat.Factorial.Basic
+module
+
+import all Init.Data.Repr
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Output
+public import LeanFunge.Theory.Run.Relational
+public import LeanFunge.Theory.Step
+public import Mathlib.Data.Nat.Factorial.Basic
 
 /-!
 # Factorial of Any Input
@@ -50,6 +53,8 @@ The playfield has the standard size of 80×25, so this is the program that
 * `factorialInput_output`: The program prints `n!`.
 * `factorialInput_halts`: The program halts after `18 * n + 16` steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

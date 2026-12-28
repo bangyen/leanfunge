@@ -3,7 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
+module
+
+import all Init.Data.Repr
+public import LeanFunge.Core.Semantics
 
 /-!
 # Countdown
@@ -23,6 +26,8 @@ when the counter reaches zero.
 * `countdown_output`: After 131 steps the output is `321`.
 * `countdown_halts`: The program halts after 133 steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

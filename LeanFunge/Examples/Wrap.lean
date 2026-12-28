@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
+module
+
+public import LeanFunge.Core.Semantics
 
 /-!
 # Toroidal Wrap
@@ -25,6 +27,8 @@ playfield whose first cell the program started at.
   playfield now holds the self-written `@`.
 * `wrap_halts`: The program halts after 7 steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.LayoutBootCells
-import LeanFunge.Theory.Completeness.LayoutCells
-import LeanFunge.Theory.Completeness.LayoutRouting
-import LeanFunge.Theory.Direction
-import LeanFunge.Theory.Run.Relational
-import LeanFunge.Theory.Step
-import Mathlib.Tactic
+module
+
+public import LeanFunge.Theory.Completeness.LayoutBootCells
+public import LeanFunge.Theory.Completeness.LayoutCells
+public import LeanFunge.Theory.Completeness.LayoutRouting
+public import LeanFunge.Theory.Direction
+public import LeanFunge.Theory.Run.Relational
+public import LeanFunge.Theory.Step
+public import Mathlib.Tactic
 /-!
 # The Corridor Composition
 
@@ -82,6 +84,8 @@ beyond the branch column, `corridorRunLeft` one before it.
   from the branch cell to the target's entry.
 
 -/
+
+@[expose] public section
 namespace LeanFunge
 
 namespace Completeness

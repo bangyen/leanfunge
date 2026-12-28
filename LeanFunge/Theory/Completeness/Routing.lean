@@ -3,10 +3,12 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Run
-import LeanFunge.Theory.Step
-import Mathlib.Data.Nat.Notation
+module
+
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Run
+public import LeanFunge.Theory.Step
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Straight-Line Routing
@@ -40,6 +42,8 @@ used to drop the pointer into a target row.
 * `run_spaces_v`: A run of spaces followed by a downward-turn cell leaves the
   pointer moving down at the cell below the turn.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

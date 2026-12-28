@@ -3,11 +3,15 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Grid
+module
+
+public import LeanFunge.Theory.Grid
 
 /-!
 # Grid Tests
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Tests
 

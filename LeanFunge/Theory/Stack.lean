@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Stack
+module
+
+public import LeanFunge.Core.Stack
 
 /-!
 # Stack Algebra
@@ -31,6 +33,8 @@ import LeanFunge.Core.Stack
 * `applyBinary_singleton`: A binary operation on a one-element stack supplies
   zero as the second-popped operand.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 namespace Stack

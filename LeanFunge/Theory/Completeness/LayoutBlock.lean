@@ -3,11 +3,13 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.LayoutCells
-import LeanFunge.Theory.Completeness.Routing
-import LeanFunge.Theory.Run.Relational
-import LeanFunge.Theory.Step
-import Mathlib.Tactic
+module
+
+public import LeanFunge.Theory.Completeness.LayoutCells
+public import LeanFunge.Theory.Completeness.Routing
+public import LeanFunge.Theory.Run.Relational
+public import LeanFunge.Theory.Step
+public import Mathlib.Tactic
 /-!
 # The Block Executions on the Generated Playfield
 
@@ -51,6 +53,8 @@ column, or up the corridor column on an odd encoding (counter zero), with the va
   value unchanged.
 
 -/
+
+@[expose] public section
 namespace LeanFunge
 
 namespace Completeness

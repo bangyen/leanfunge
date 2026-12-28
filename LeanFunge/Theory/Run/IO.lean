@@ -3,9 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Parser
-import Mathlib.Data.Nat.Notation
+module
+
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Parser
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Run-Level I/O Separation
@@ -31,6 +33,8 @@ suffix extension of the output.
 * `stepString_grid`: A string-mode step leaves the playfield unchanged.
 * `stepString_dir`: A string-mode step leaves the direction unchanged.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

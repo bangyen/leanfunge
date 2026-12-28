@@ -3,9 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Direction
-import Mathlib.Data.Nat.Notation
+module
+
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Direction
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Step Semantics
@@ -62,6 +64,8 @@ import Mathlib.Data.Nat.Notation
 * `run_pc_lt`: After at least one step, the pointer is inside the
   playfield.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.LayoutSimulation
-import LeanFunge.Theory.Step
-import Mathlib.Tactic
+module
+
+public import LeanFunge.Theory.Completeness.LayoutSimulation
+public import LeanFunge.Theory.Step
+public import Mathlib.Tactic
 /-!
 # Normalization and Universality
 
@@ -63,6 +65,8 @@ machine's encoded run and halts whenever the machine does.
 * `universal_simulation`: Every two-counter machine has a simulating playfield.
 
 -/
+
+@[expose] public section
 namespace LeanFunge
 
 namespace Completeness

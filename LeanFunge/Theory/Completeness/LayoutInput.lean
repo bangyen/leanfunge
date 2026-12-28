@@ -3,9 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.ColumnInput
-import LeanFunge.Theory.Completeness.LayoutBoot
-import LeanFunge.Theory.Output
+module
+
+public import LeanFunge.Theory.Completeness.ColumnInput
+public import LeanFunge.Theory.Completeness.LayoutBoot
+public import LeanFunge.Theory.Output
 
 /-!
 # A Compiled Playfield That Reads Its Input
@@ -26,6 +28,8 @@ zero starts with `>` instead, and that is again a generated playfield.
 * `input_halts_iff`: The compiled playfield halts exactly when the machine does
   from `3 ^ n`.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

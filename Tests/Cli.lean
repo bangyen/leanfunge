@@ -3,9 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import Lean.Elab.Command
-import LeanFunge.Cli
-import LeanFunge.Examples.FactorialInput
+module
+
+public meta import Lean.Elab.Command
+public meta import LeanFunge.Cli
+public meta import LeanFunge.Examples.FactorialInput
 
 /-!
 # Command-Line Interpreter Tests
@@ -20,6 +22,8 @@ These run the interpreter's compiled driver on in-memory streams.
 * `diceSource`: A program that prints `1`, `2` or `3` at random.
 * `expectError`: Require a command line to fail.
 -/
+
+public meta section
 
 namespace LeanFunge.Tests
 

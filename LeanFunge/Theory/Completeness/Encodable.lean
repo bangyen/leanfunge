@@ -3,8 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.TwoCounter
-import Mathlib.Computability.Primrec.List
+module
+
+public import LeanFunge.Theory.Completeness.TwoCounter
+public import Mathlib.Computability.Primrec.List
 
 /-!
 # Encodings for Two-Counter Machines
@@ -34,6 +36,8 @@ type, since there is no `deriving` handler for `Primcodable`. `CMProgram` is a
 * `Primcodable Char`: via the valid-code-point subtype of `ℕ`.
 * `Primcodable CMInstr`, `Primcodable CMState`.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

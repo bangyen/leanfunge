@@ -3,32 +3,34 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.ColumnInput
-import LeanFunge.Theory.Completeness.ColumnRun
-import LeanFunge.Theory.Completeness.Encodable
-import LeanFunge.Theory.Completeness.Enumerable
-import LeanFunge.Theory.Completeness.Layout
-import LeanFunge.Theory.Completeness.LayoutBlock
-import LeanFunge.Theory.Completeness.LayoutBoot
-import LeanFunge.Theory.Completeness.LayoutBootCells
-import LeanFunge.Theory.Completeness.LayoutCells
-import LeanFunge.Theory.Completeness.LayoutCorridor
-import LeanFunge.Theory.Completeness.LayoutInput
-import LeanFunge.Theory.Completeness.LayoutRouting
-import LeanFunge.Theory.Completeness.LayoutRows
-import LeanFunge.Theory.Completeness.LayoutSimulation
-import LeanFunge.Theory.Completeness.LayoutSimulationNormalize
-import LeanFunge.Theory.Completeness.LoopCompile
-import LeanFunge.Theory.Completeness.LoopProgram
-import LeanFunge.Theory.Completeness.Minsky
-import LeanFunge.Theory.Completeness.PairEncoding
-import LeanFunge.Theory.Completeness.PrimrecData
-import LeanFunge.Theory.Completeness.PrimrecLayout
-import LeanFunge.Theory.Completeness.PrimrecStep
-import LeanFunge.Theory.Completeness.Routing
-import LeanFunge.Theory.Completeness.TwoCounter
-import LeanFunge.Theory.Completeness.Undecidable
-import LeanFunge.Theory.Completeness.Universal
+module
+
+public import LeanFunge.Theory.Completeness.ColumnInput
+public import LeanFunge.Theory.Completeness.ColumnRun
+public import LeanFunge.Theory.Completeness.Encodable
+public import LeanFunge.Theory.Completeness.Enumerable
+public import LeanFunge.Theory.Completeness.Layout
+public import LeanFunge.Theory.Completeness.LayoutBlock
+public import LeanFunge.Theory.Completeness.LayoutBoot
+public import LeanFunge.Theory.Completeness.LayoutBootCells
+public import LeanFunge.Theory.Completeness.LayoutCells
+public import LeanFunge.Theory.Completeness.LayoutCorridor
+public import LeanFunge.Theory.Completeness.LayoutInput
+public import LeanFunge.Theory.Completeness.LayoutRouting
+public import LeanFunge.Theory.Completeness.LayoutRows
+public import LeanFunge.Theory.Completeness.LayoutSimulation
+public import LeanFunge.Theory.Completeness.LayoutSimulationNormalize
+public import LeanFunge.Theory.Completeness.LoopCompile
+public import LeanFunge.Theory.Completeness.LoopProgram
+public import LeanFunge.Theory.Completeness.Minsky
+public import LeanFunge.Theory.Completeness.PairEncoding
+public import LeanFunge.Theory.Completeness.PrimrecData
+public import LeanFunge.Theory.Completeness.PrimrecLayout
+public import LeanFunge.Theory.Completeness.PrimrecStep
+public import LeanFunge.Theory.Completeness.Routing
+public import LeanFunge.Theory.Completeness.TwoCounter
+public import LeanFunge.Theory.Completeness.Undecidable
+public import LeanFunge.Theory.Completeness.Universal
 
 /-!
 # Turing Completeness Aggregator

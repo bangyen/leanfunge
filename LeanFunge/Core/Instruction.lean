@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
 
+module
+
 /-!
 # Instructions
 
@@ -12,6 +14,8 @@ Authors: Bangyen Pham
 * `Instruction`: The Befunge-93 instruction set.
 * `decodeChar`: Decode a playfield character into an instruction.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

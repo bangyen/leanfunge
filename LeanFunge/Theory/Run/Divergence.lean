@@ -3,9 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Invariance
-import LeanFunge.Theory.Step
+module
+
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Invariance
+public import LeanFunge.Theory.Step
 
 /-!
 # Run-Level Divergence
@@ -41,6 +43,8 @@ program diverges.
 * `run_safe_line_some`: A run along a safe line never halts.
 * `not_halts_safe_line`: A program on a safe line diverges.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

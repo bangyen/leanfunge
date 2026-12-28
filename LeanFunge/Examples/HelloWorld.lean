@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
+module
+
+public import LeanFunge.Core.Semantics
 
 /-!
 # Hello World
@@ -21,6 +23,8 @@ twelve `,` instructions, then halts.
 * `hello_world_output`: After 26 steps the output is `Hello World!`.
 * `hello_world_halts`: The program halts after 27 steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

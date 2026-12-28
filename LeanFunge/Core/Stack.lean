@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
 
+module
+
 /-!
 # The Befunge Stack
 
@@ -18,6 +20,8 @@ Authors: Bangyen Pham
 * `Stack.swap`: Swap the top two elements (`\`).
 * `Stack.applyBinary`: Apply a binary operation to the top two elements.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

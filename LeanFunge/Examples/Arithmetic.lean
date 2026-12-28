@@ -3,7 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
+module
+
+import all Init.Data.Repr
+public import LeanFunge.Core.Semantics
 
 /-!
 # Arithmetic
@@ -21,6 +24,8 @@ The single-row program `23+.@` computes `2 + 3 = 5`, prints it, and halts.
 * `arithmetic_output`: After 4 steps the output is `5`.
 * `arithmetic_halts`: The program halts after 5 steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

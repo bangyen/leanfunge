@@ -80,4 +80,20 @@ example : ¬ befungeHaltsOn (compileInput [.decz 0 2, .jump 1, .halt]) (2 ^ 3) :
   rw [hloop n] at hn
   cases hn
 
+/-- Computing with input and output, with the definitions unfolded: one playfield
+    halts exactly where `f` is defined, having printed exactly its value. -/
+example {f : ℕ →. ℕ} (hf : Nat.Partrec f) : ∃ (w h : ℕ) (rows : List (List Char)), ∀ n,
+    let start := { State.init (Grid.ofRows w h rows) with
+      input := (toString (2 ^ 3 ^ n)).toList }
+    ((∃ k, run k start = none) ↔ (f n).Dom) ∧
+      ∀ x ∈ f n, ∃ k s, run k start = some s ∧ step s = none ∧
+        s.output = toString (2 ^ 3 ^ x) :=
+  let ⟨p, hp⟩ := exists_befunge_program hf
+  ⟨p.1, p.2.1, p.2.2, hp⟩
+
+/-- A machine that adds two to its first counter reads `2 ^ 3` and prints
+    `2 ^ 5`. -/
+example : befungePrints (compileInput [.inc 0, .inc 0, .halt]) (2 ^ 3) (toString (2 ^ 5)) :=
+  compileInput_prints ⟨2, _, rfl, rfl, rfl, rfl⟩
+
 end LeanFunge.Tests

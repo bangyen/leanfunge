@@ -90,6 +90,7 @@ position and stack, and lift halting from the machine to the playfield.
 
 * `playfield_halt_get`: The cells of a `halt` block read back its body.
 
+* `haltBlock_print`: A `halt` block prints the stack value, then stops.
 * `haltBlockRun`: A `halt` block stops the machine.
 
 * `sim_inc`: An `inc` block increments a counter and falls through.
@@ -117,6 +118,8 @@ position and stack, and lift halting from the machine to the playfield.
 * `simulation_halts`: If the machine halts, the playfield halts.
 * `simulation_halts_converse`: If the playfield halts, the machine halts.
 * `simulation_halts_iff`: The playfield halts exactly when the machine halts.
+* `haltsWith_of_run`: What is printed from a later state is printed from an earlier one.
+* `simulation_output`: The playfield prints the encoding of the last state.
 
 -/
 namespace LeanFunge
@@ -202,18 +205,16 @@ theorem corridorSteps_pos (prog : CMProgram) (i : ℕ) (hi : i < prog.length) (k
 /-- The body readback of a `halt` block, at any in-range offset. -/
 lemma lastCellAt_halt_body (w h D y dx dy : ℕ) (hdx : dx < 2) (hdy : dy < 2)
     (hD : D < w) (hD1 : D + 1 < w) (hy : y < h) (hy1 : y + 1 < h) :
-    lastCellAt w h ' ' [((D, y), '>'), ((D + 1, y), '@')] (D + dx) (y + dy)
+    lastCellAt w h ' ' [((D, y), '.'), ((D, y + 1), '@')] (D + dx) (y + dy)
       = blockBodyAt .halt dx dy := by
   have hmodD : D % w = D := Nat.mod_eq_of_lt hD
-  have hmodD1 : (D + 1) % w = D + 1 := Nat.mod_eq_of_lt hD1
   have hmodDx : (D + dx) % w = D + dx := Nat.mod_eq_of_lt (by omega)
   have hmodY : y % h = y := Nat.mod_eq_of_lt hy
+  have hmodY1 : (y + 1) % h = y + 1 := Nat.mod_eq_of_lt hy1
   have hmodYdy : (y + dy) % h = y + dy := Nat.mod_eq_of_lt (by omega)
-  interval_cases dx <;> interval_cases dy
-  <;> simp only [
-    blockBodyAt, lastCellAt, hmodD, hmodD1, hmodY, hmodYdy, add_zero, ↓Char.isValue,
-    List.foldl_cons, and_self, ↓reduceIte, Nat.add_eq_left, one_ne_zero, and_true, List.foldl_nil,
-    Nat.left_eq_add, and_false, zero_ne_one,]
+  simp only [blockBodyAt, lastCellAt, hmodD, hmodDx, hmodY, hmodY1, hmodYdy,
+    List.foldl_cons, List.foldl_nil]
+  split_ifs <;> first | rfl | omega
 
 /-- The cells of a `halt` block read back its body, at any block position. -/
 theorem playfield_halt_get (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
@@ -281,14 +282,17 @@ theorem playfield_halt_get (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
   have hres := hmain prog.length (by omega) (by rfl)
   rw [hres]
 
-/-- A `halt` block stops the machine, wherever it sits. -/
-theorem haltBlockRun (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
+/-- A `halt` block, entered going down, prints the stack value and reaches a
+    cell that stops the machine. -/
+theorem haltBlock_print (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
     (hhalt : prog.getD i .halt = .halt)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
-    (hsm : s.stringMode = false) (hpc : s.pc = (entryColumn prog i, blockRow prog i))
+    (hsm : s.stringMode = false) (hdir : s.dir = .down)
+    (hpc : s.pc = (entryColumn prog i, blockRow prog i))
     (hgrid : s.grid = playfieldOf push prog) :
-    run 2 s = none := by
-  have hW : entryColumn prog i + 1 < playfieldWidth prog := by
+    ∃ s', run 1 s = some s' ∧ step s' = none ∧
+      s'.output = s.output ++ String.ofList (formatInt (Stack.top s.stack)) := by
+  have hW : entryColumn prog i < playfieldWidth prog := by
     have hle : entryColumn prog i + 2 ≤ playfieldWidth prog := by
       rw [playfieldWidth]
       have hmono : entryColumn prog (i + 1) ≤ entryColumn prog prog.length :=
@@ -298,7 +302,7 @@ theorem haltBlockRun (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
       norm_num [blockWidth] at hmono
       omega
     omega
-  have hH : blockRow prog i < playfieldHeight prog := by
+  have hH : blockRow prog i + 1 < playfieldHeight prog := by
     have hle : blockRow prog i + 2 ≤ playfieldHeight prog := by
       rw [playfieldHeight]
       have hmono : blockRow prog (i + 1) ≤ blockRow prog prog.length :=
@@ -308,35 +312,33 @@ theorem haltBlockRun (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
       norm_num [blockHeight] at hmono
       omega
     omega
-  have hc0 : s.grid.get (entryColumn prog i) (blockRow prog i) = '>' := by
+  have hc0 : s.grid.get (entryColumn prog i) (blockRow prog i) = '.' := by
     rw [hgrid]
-    have h := playfield_halt_get (push := push) prog i hi hhalt 0 0 (by norm_num) (by norm_num)
-    exact h
-  have hc1 : s.grid.get (entryColumn prog i + 1) (blockRow prog i) = '@' := by
+    exact playfield_halt_get prog i hi hhalt 0 0 (by norm_num) (by norm_num)
+  have hc1 : s.grid.get (entryColumn prog i) (blockRow prog i + 1) = '@' := by
     rw [hgrid]
-    have h := playfield_halt_get (push := push) prog i hi hhalt 1 0 (by norm_num) (by norm_num)
-    exact h
-  have h1 : run 1 s = some { s with
-    dir := .right, pc := (entryColumn prog i + 1, blockRow prog i) } := by
-    rw [show run 1 s = step s by rfl]
+    exact playfield_halt_get prog i hi hhalt 0 1 (by norm_num) (by norm_num)
+  refine ⟨{ s with
+    output := s.output ++ String.ofList (formatInt (Stack.top s.stack)),
+    stack := Stack.drop s.stack,
+    pc := (entryColumn prog i, blockRow prog i + 1) }, ?_, ?_, rfl⟩
+  · rw [show run 1 s = step s by rfl]
     unfold step
-    have hdec : decodeChar '>' = .right := by unfold decodeChar; rfl
-    simp only [hsm, hpc, hc0, hdec, stepState]
-    rw [stepPos_right (playfieldWidth prog) (playfieldHeight prog) (entryColumn prog i)
-      (blockRow prog i) hW hH]
-  have h2 : run 1 { s with
-    dir := .right, pc := (entryColumn prog i + 1, blockRow prog i) } = none := by
-    rw [show run 1 { s with
-        dir := .right, pc := (entryColumn prog i + 1, blockRow prog i) } =
-        step { s with dir := .right, pc := (entryColumn prog i + 1, blockRow prog i) } by rfl]
-    unfold step
-    have hdec : decodeChar '@' = .halt := by unfold decodeChar; rfl
-    simp only [hsm, hc1, hdec]
-  have h12 : run (1 + 1) s = none := by
-    exact run_append s { s with
-      dir := .right, pc := (entryColumn prog i + 1, blockRow prog i) } none 1 1 h1 h2
-  rw [show 2 = 1 + 1 by omega]
-  exact h12
+    simp only [hsm, hpc, hc0, hdir, decodeChar, stepState]
+    rw [stepPos_down _ _ _ _ hW hH]
+  · unfold step
+    simp only [hsm, hc1, decodeChar]
+
+/-- A `halt` block stops the machine, wherever it sits. -/
+theorem haltBlockRun (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
+    (hhalt : prog.getD i .halt = .halt)
+    (s : State (playfieldWidth prog) (playfieldHeight prog))
+    (hsm : s.stringMode = false) (hdir : s.dir = .down)
+    (hpc : s.pc = (entryColumn prog i, blockRow prog i))
+    (hgrid : s.grid = playfieldOf push prog) :
+    run 2 s = none := by
+  obtain ⟨s', hrun, hstep, -⟩ := haltBlock_print prog i hi hhalt s hsm hdir hpc hgrid
+  exact run_append s s' none 1 1 hrun hstep
 
 open CMInstr
 
@@ -421,10 +423,11 @@ theorem sim_jump (prog : CMProgram) (i k : ℕ) (hi1 : i + 1 < prog.length)
 theorem sim_halt (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
     (hhalt : prog.getD i .halt = .halt)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
-    (hsm : s.stringMode = false) (hpc : s.pc = (entryColumn prog i, blockRow prog i))
+    (hsm : s.stringMode = false) (hdir : s.dir = .down)
+    (hpc : s.pc = (entryColumn prog i, blockRow prog i))
     (hgrid : s.grid = playfieldOf push prog) :
     run 2 s = none :=
-  haltBlockRun prog i hi hhalt s hsm hpc hgrid
+  haltBlockRun prog i hi hhalt s hsm hdir hpc hgrid
 
 open CMInstr
 
@@ -621,7 +624,7 @@ theorem sim_step (prog : CMProgram) (hwell : wellFormed prog) (s₀ : CMState)
     (hs₀ : s₀.pc < prog.length)
     (hfall : s₀.pc + 1 < prog.length ∨ CMInstr.instrAt prog s₀.pc = .halt)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
-    (hsm : s.stringMode = false) (hpc : s.pc = blockEntry prog s₀.pc)
+    (hsm : s.stringMode = false) (hdir : s.dir = .down) (hpc : s.pc = blockEntry prog s₀.pc)
     (hgrid : s.grid = playfieldOf push prog) (hstack : s.stack = [encodeState s₀]) :
     match CMInstr.step prog s₀ with
     | some s' => ∃ n, 0 < n ∧ run n s = some (afterState prog s s')
@@ -698,7 +701,7 @@ theorem sim_step (prog : CMProgram) (hwell : wellFormed prog) (s₀ : CMState)
         simpa only [CMInstr.instrAt, List.getD_eq_getElem?_getD, instrAt] using hget
       have hs := CMInstr.step_halt prog s₀ hget
       rw [hs]
-      have hrun := sim_halt prog s₀.pc hs₀ hhalt s hsm hpc hgrid
+      have hrun := sim_halt prog s₀.pc hs₀ hhalt s hsm hdir hpc hgrid
       exact hrun
 
 open CMInstr
@@ -751,7 +754,7 @@ theorem sim_run (prog : CMProgram) (hwellPlaced : wellPlaced prog) (s₀ : CMSta
         have hfall : sₙ.pc + 1 < prog.length ∨ CMInstr.instrAt prog sₙ.pc = .halt :=
           Or.symm (hwellPlaced.2 sₙ.pc (hbₙ sₙ hrunₙ'))
         have hstep := sim_step prog (hwellPlaced.1) sₙ (hbₙ sₙ hrunₙ') hfall
-          (afterState prog (playfieldStart push prog s₀) sₙ) hsm rfl hgrid rfl
+          (afterState prog (playfieldStart push prog s₀) sₙ) hsm rfl rfl hgrid rfl
         cases hstep2 : CMInstr.step prog sₙ with
         | none =>
             have hnone' : CMInstr.step prog sₙ = none := hstep2
@@ -867,6 +870,40 @@ theorem simulation_halts_iff (prog : CMProgram) (hwellPlaced : wellPlaced prog)
     halts (playfieldStart push prog s₀) ↔ CMInstr.halts prog s₀ :=
   ⟨simulation_halts_converse prog hwellPlaced s₀ hs₀,
    simulation_halts prog hwellPlaced s₀ hs₀⟩
+
+/-! ### Output -/
+
+/-- A run halts with `out` as everything it has printed. -/
+def haltsWith {w h : ℕ} (s : State w h) (out : String) : Prop :=
+  ∃ n s', run n s = some s' ∧ step s' = none ∧ s'.output = out
+
+/-- What a run prints before halting can be read off from any later state. -/
+theorem haltsWith_of_run {w h : ℕ} {s s' : State w h} {n : ℕ} {out : String}
+    (hrun : run n s = some s') (h : haltsWith s' out) : haltsWith s out := by
+  obtain ⟨m, t, ht, hstep, hout⟩ := h
+  exact ⟨n + m, t, run_append _ _ _ n m hrun ht, hstep, hout⟩
+
+/-- When the machine halts, the playfield prints the encoding of its last
+    state and halts. -/
+theorem simulation_output (prog : CMProgram) (hwellPlaced : wellPlaced prog)
+    (s₀ : CMState) (hs₀ : s₀.pc < prog.length) {n : ℕ} {t : CMState}
+    (hrun : CMInstr.run prog n s₀ = some t) (hstep : CMInstr.step prog t = none) :
+    haltsWith (playfieldStart push prog s₀)
+      (String.ofList (formatInt (encodeState t))) := by
+  obtain ⟨m, hm, -, hbound⟩ := sim_run (push := push) prog hwellPlaced s₀ hs₀ n
+  rw [hrun, Option.map_some] at hm
+  have hhalt : prog.getD t.pc .halt = .halt := by
+    by_contra hne
+    unfold CMInstr.step at hstep
+    split at hstep
+    · rename_i hget
+      exact hne (by simpa only [CMInstr.instrAt, List.getD_eq_getElem?_getD] using hget)
+    all_goals first
+      | cases hstep
+      | (split at hstep <;> cases hstep)
+  obtain ⟨s', hprint, hstop, hout⟩ := haltBlock_print prog t.pc (hbound t hrun) hhalt
+    (afterState prog (playfieldStart push prog s₀) t) rfl rfl rfl rfl
+  exact haltsWith_of_run hm ⟨1, s', hprint, hstop, hout.trans (String.empty_append ..)⟩
 
 end Completeness
 

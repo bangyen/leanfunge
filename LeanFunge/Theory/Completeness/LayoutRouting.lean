@@ -256,7 +256,7 @@ theorem lastCellAt_body_out {w h : ℕ} (instr : CMInstr) (D y dx dy : ℕ)
       have hY0 : (y + 0) % h = y + 0 := by rw [Nat.mod_eq_of_lt]; omega
       have hYq : (y + dy) % h = y + dy := by rw [Nat.mod_eq_of_lt]; omega
       simp only [lastCellAt, blockBodyCells, List.foldl_cons, List.foldl_nil,
-        hD, hD1, hDx, hy', hYq, add_left_cancel_iff]
+        hD, hDx, hy', hYq]
       split_ifs <;> first | rfl | omega
 
 /-- A body readback at any column is the body cell or a space. -/
@@ -739,7 +739,7 @@ theorem blockBodyAt_exit_or_space (instr : CMInstr) (dy : ℕ) (hdy : dy < block
         ↓Char.isValue, Char.reduceEq, or_false]
   | halt =>
       simp only [
-        blockBodyAt, blockWidth, OfNat.ofNat_ne_zero, false_and, ↓reduceIte, OfNat.ofNat_ne_one,
+        blockBodyAt, blockWidth, OfNat.ofNat_ne_zero, false_and, ↓reduceIte,
         ↓Char.isValue, Char.reduceEq, or_false]
 
 /-- The cells on the branch column of block `i`, strictly above the block,

@@ -36,6 +36,7 @@ holds only when the last instruction is a `halt` — which is exactly what
 * `playfield_boot_push`: Column zero of row zero holds the boot push.
 * `boot_run`: The prelude carries `State.init` to `playfieldStart`.
 * `boot_halts_iff`: The compiled playfield halts exactly when the machine does.
+* `boot_input_run`: With `&`, the prelude reads the first counter from the input.
 * `boot_input_halts_iff`: The same with the first counter read from the input.
 * `step_push_one`: Pushing the digit one.
 -/
@@ -260,20 +261,27 @@ theorem boot_halts_iff (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced 
   exact simulation_halts_iff prog hwp _ (List.length_pos_of_ne_nil hne)
 
 /-- With `&` as the boot cell, the compiled playfield takes the machine's first
-    counter from its input: given `2 ^ c1`, it halts exactly when the machine
-    does from `c1`. -/
-theorem boot_input_halts_iff (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog)
-    (c1 : ℕ) :
-    halts { State.init (playfieldOf '&' prog) with input := (toString (2 ^ c1)).toList }
-      ↔ CMInstr.halts prog (CMInstr.startCM c1 0) := by
+    counter from its input: given `2 ^ c1`, it reaches the start state for `c1`. -/
+theorem boot_input_run (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog) (c1 : ℕ) :
+    run (prog.length + 1)
+        { State.init (playfieldOf '&' prog) with input := (toString (2 ^ c1)).toList }
+      = some (playfieldStart '&' prog (CMInstr.startCM c1 0)) := by
   have henc : encodeState (CMInstr.startCM c1 0) = ((2 ^ c1 : ℕ) : ℤ) := by
     simp only [encodeState, encode, CMInstr.startCM, pow_zero, mul_one, Int.ofNat_eq_natCast]
   have hpush := step_inputInt
     { State.init (playfieldOf '&' prog) with input := (toString (2 ^ c1)).toList } rfl
     (playfield_boot_push prog hne hwp) [] _ (parseInt_toString (2 ^ c1))
   rw [← henc] at hpush
-  refine (halts_iff_of_run _ _ _ (boot_run prog hne hwp _ c1 0 hpush)).trans ?_
-  exact simulation_halts_iff prog hwp _ (List.length_pos_of_ne_nil hne)
+  exact boot_run prog hne hwp _ c1 0 hpush
+
+/-- Given `2 ^ c1`, the compiled playfield halts exactly when the machine does
+    from `c1`. -/
+theorem boot_input_halts_iff (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog)
+    (c1 : ℕ) :
+    halts { State.init (playfieldOf '&' prog) with input := (toString (2 ^ c1)).toList }
+      ↔ CMInstr.halts prog (CMInstr.startCM c1 0) :=
+  (halts_iff_of_run _ _ _ (boot_input_run prog hne hwp c1)).trans
+    (simulation_halts_iff prog hwp _ (List.length_pos_of_ne_nil hne))
 
 end Completeness
 

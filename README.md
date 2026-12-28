@@ -148,7 +148,9 @@ The implementation is organized into `Core` (definitions), `Theory`
   counter-pair encoding, and a `playfieldOf` generator laying each instruction
   as a block with its own jump corridor are formalized and proved well formed;
   `universal_simulation` then gives *every* machine a playfield whose run
-  matches the machine's encoded run and which halts exactly when it does. The
+  matches the machine's encoded run and which halts exactly when it does. Every
+  partial recursive function is computed by such a playfield, from its input to
+  its printed value (`exists_befunge_program`). The
   construction, its five proof layers, and the capstone theorem are walked
   through in [`COMPLETENESS.md`](COMPLETENESS.md).
 - **Undecidability** (`Theory.Completeness.Undecidable`): Befunge-93 halting is
@@ -248,8 +250,10 @@ unspecified; LeanFunge makes the following choices, all documented in
 - The completeness development (`Theory.Completeness`) is complete for
   Befunge-93's side: `universal_simulation` gives *every* two-counter machine
   a playfield that simulates it, and `twoCounter_halting_hard` shows such
-  machines are universal. The results are about halting: no program is
-  constructed that prints the value of an arbitrary computable function. The
+  machines are universal. `exists_befunge_program` puts the
+  two together: every partial recursive function has a program that reads `n`,
+  halts exactly where the function is defined, and prints the value, with both
+  numbers written as `2 ^ 3 ^ n`. The
   construction does not require changing the fixed-grid semantics: unbounded
   memory comes from the unbounded stack, and the finite playfield supplies
   only finite control.

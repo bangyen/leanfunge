@@ -86,7 +86,7 @@ the cells in place, each block's run is verified generically:
   through when the counter is positive, and sends the pointer up its corridor
   column when it is zero;
 - a `jump` block sends the pointer up its corridor column;
-- a `halt` block stops the run.
+- a `halt` block prints the stack value and stops the run (`simulation_output`).
 
 **3. Routing (`LayoutRouting`, `LayoutCorridor`).** The pointer must *get*
 from one block to the next. The fall-through case: the bottom-right corner of a
@@ -191,12 +191,11 @@ What is *not* claimed:
   the machine's program, and the simulation stores the counters in one
   unbounded integer on the stack. Implementations with the standard playfield
   size or machine-word cells are outside the result.
-- **A Befunge program for every partial recursive function, with input and
-  output.** The results are about halting: `universal_simulation` turns every
-  two-counter machine into a playfield that halts exactly when it does, and
-  `twoCounter_halting_hard` turns every recursively enumerable predicate into
-  the halting of a two-counter machine. `exists_befunge_program` does read its
-  input with `&`, but reports only by halting, and it prints nothing.
+- **Practical input and output.** `exists_befunge_program` gives every partial
+  recursive function a program that reads its input, halts exactly where the
+  function is defined, and prints the value. Both numbers are written as
+  `2 ^ 3 ^ n`, because that is how the machine holds them. Programs that read
+  and print plain decimals are proved one at a time in `LeanFunge/Examples`.
 
 Two-counter universality used to be assumed. It is now proved, so
 `befunge_undecidable` and `befunge_halting_hard` hold with no hypotheses. See

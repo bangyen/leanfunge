@@ -244,8 +244,8 @@ theorem blockCellList_cases (prog : CMProgram) (i : ℕ) :
          ((entryColumn prog i + 1, blockRow prog i), '^')]
           ++ corridorCells prog i (prog.getD i .halt).target
       else
-        [((entryColumn prog i, blockRow prog i), '>'),
-         ((entryColumn prog i + 1, blockRow prog i), '@')]) := by
+        [((entryColumn prog i, blockRow prog i), '.'),
+         ((entryColumn prog i, blockRow prog i + 1), '@')]) := by
   unfold blockCellList
   cases hget : prog.getD i .halt <;>
     simp only [↓Char.isValue, List.cons_append, List.nil_append, CMInstr.isInc,
@@ -374,8 +374,8 @@ theorem primrec_blockCellList :
     exact Primrec.list_cons.comp (cell_at hD hY (Primrec.const '>') 0 0)
       (Primrec.list_cons.comp (cell_at hD hY (Primrec.const '^') 1 0)
         (Primrec.const []))
-  · exact Primrec.list_cons.comp (cell_at hD hY (Primrec.const '>') 0 0)
-      (Primrec.list_cons.comp (cell_at hD hY (Primrec.const '@') 1 0)
+  · exact Primrec.list_cons.comp (cell_at hD hY (Primrec.const '.') 0 0)
+      (Primrec.list_cons.comp (cell_at hD hY (Primrec.const '@') 0 1)
         (Primrec.const []))
 
 /-- The boot prelude's cells. -/

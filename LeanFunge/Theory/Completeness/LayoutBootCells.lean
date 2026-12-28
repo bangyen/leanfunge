@@ -80,8 +80,16 @@ theorem blockCells_v_at_boot (prog : CMProgram) (c : (ℕ × ℕ) × Char)
       simp only [blockCellList, hget, List.mem_cons, List.not_mem_nil,
         or_false] at hcj
       exfalso
-      rcases hcj with h|h <;> subst h <;> simp only [] at hmy <;>
-        rw [Nat.mod_eq_of_lt hrowlt, Nat.zero_mod] at hmy <;> omega
+      have hrow1 : blockRow prog j + 1 < playfieldHeight prog := by
+        have hle := blockRow_mono prog (show j + 1 ≤ prog.length by omega)
+        rw [blockRow_succ, hget, blockHeight] at hle
+        unfold playfieldHeight
+        omega
+      rcases hcj with h | h <;> subst h <;> simp only [] at hmy
+      · rw [Nat.mod_eq_of_lt hrowlt, Nat.zero_mod] at hmy
+        omega
+      · rw [Nat.mod_eq_of_lt hrow1, Nat.zero_mod] at hmy
+        omega
   | jump k =>
       rw [hget] at hCw hC2
       simp only [blockWidth] at hCw hC2

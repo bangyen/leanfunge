@@ -156,7 +156,9 @@ The implementation is organized into `Core` (definitions), `Theory`
   predicate reduces to it (`befunge_halting_hard`). Nothing is assumed: the
   universality of two-counter machines, Minsky's theorem, is proved here from
   mathlib's partial recursive functions (`twoCounter_halting_hard`). One fixed
-  program that reads a number is enough (`exists_universal_program`). The
+  program that reads a number is enough (`exists_universal_program`). Halting is
+  also recursively enumerable, so it is complete: the enumerable predicates are
+  exactly those that reduce to it (`rePred_iff_befungeHalts`). The
   statements are phrased over program *text*, since `Grid` holds a function and
   so no state-based domain is `Primcodable`; see
   [`UNDECIDABILITY.md`](UNDECIDABILITY.md).

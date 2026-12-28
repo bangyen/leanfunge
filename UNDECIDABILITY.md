@@ -32,6 +32,17 @@ theorem exists_undecidable_program : ∃ p, ¬ ComputablePred (befungeHaltsOn p)
 `befungeHaltsOn p n` says that `p` halts when its input is the decimal number
 `n`. See section 6.
 
+`LeanFunge.Theory.Completeness.Enumerable` shows these results are the best
+possible. Halting is itself recursively enumerable, so it is complete:
+
+```lean
+theorem rePred_iff_befungeHalts : REPred P ↔ P ≤₀ befungeHalts
+
+theorem not_halting_not_re : ¬ REPred fun p => ¬ befungeHalts p
+```
+
+See section 7.
+
 **What is covered.** The playfield size is part of the input and stack cells are
 unbounded integers. The theorem says nothing about a fixed 80×25 playfield or
 machine-word cells.
@@ -163,3 +174,21 @@ The input `n` is given as `2 ^ 3 ^ n`: a register is an exponent of its prime,
 and a counter is an exponent on the stack. The programs are shown to exist and
 are not printed out. They could be, but the counters would grow far too fast for
 running them to be practical.
+
+## 7. Halting is recursively enumerable
+
+To enumerate the programs that halt, run them. Making that formal needs the
+interpreter to be computable in mathlib's sense, and `State` is no help because
+its playfield is a function.
+
+`PrimrecStep` uses configurations instead: the program text plus a list of the
+writes made so far, with the stack, input, position, direction, and string mode.
+The output is left out, since no step reads it. `represents_step` proves that a
+configuration step and a real `step` always agree, and `primrec_stepConf` proves
+the configuration step primitive recursive.
+
+`PrimrecData` supplies what mathlib does not have: primitive recursive integer
+arithmetic, characters, and the parser behind `&`.
+
+The same argument covers the universal program, so one playfield is already
+complete (`exists_complete_program`).

@@ -176,6 +176,8 @@ grid. The construction sidesteps both by design:
 | `Minsky` | two-counter machines are universal |
 | `Undecidable` | the reduction from two-counter halting |
 | `Universal` | one program with undecidable halting |
+| `PrimrecData`, `PrimrecStep` | the interpreter is primitive recursive |
+| `Enumerable` | halting is recursively enumerable, hence complete |
 
 `Tests/Completeness/LayoutCorridorRoute.lean` and
 `Tests/Completeness/LayoutSimulation.lean` pin the construction down with

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
 import LeanFunge.Theory.Completeness.Encodable
+import LeanFunge.Theory.Completeness.Enumerable
 import LeanFunge.Theory.Completeness.Layout
 import LeanFunge.Theory.Completeness.LayoutBlock
 import LeanFunge.Theory.Completeness.LayoutBoot
@@ -18,7 +19,9 @@ import LeanFunge.Theory.Completeness.LoopCompile
 import LeanFunge.Theory.Completeness.LoopProgram
 import LeanFunge.Theory.Completeness.Minsky
 import LeanFunge.Theory.Completeness.PairEncoding
+import LeanFunge.Theory.Completeness.PrimrecData
 import LeanFunge.Theory.Completeness.PrimrecLayout
+import LeanFunge.Theory.Completeness.PrimrecStep
 import LeanFunge.Theory.Completeness.Routing
 import LeanFunge.Theory.Completeness.TwoCounter
 import LeanFunge.Theory.Completeness.Undecidable

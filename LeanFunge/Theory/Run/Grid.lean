@@ -84,7 +84,7 @@ theorem run_grid_invariant (s : State w h) (n : ℕ) (s' : State w h)
       · rw [run, hrun] at h
         cases h
       · rw [run, hrun] at h
-        have hstep : step sₙ = some s' := by simpa only using h
+        have hstep : step sₙ = some s' := h
         have hsₙ : sₙ.grid = s.grid := by
           apply ih sₙ hrun
           intro k hk sₖ hsₖ
@@ -148,7 +148,7 @@ theorem run_cell_invariant (x y : ℕ) (s : State w h) (n : ℕ) (s' : State w h
       · rw [run, hrun] at h
         cases h
       · rw [run, hrun] at h
-        have hstep : step sₙ = some s' := by simpa only using h
+        have hstep : step sₙ = some s' := h
         have hsₙ : sₙ.grid.get x y = s.grid.get x y := by
           apply ih sₙ hrun
           intro k hk sₖ hsₖ
@@ -167,17 +167,17 @@ theorem step_grid_applyWrite {s s' : State w h} (hstep : step s = some s') :
     s'.grid = applyWrite s.grid (stepWrite s) := by
   unfold stepWrite
   by_cases hs : s.stringMode = true
-  · rw [if_pos hs]
+  · rw [ite_eq_left hs]
     exact step_grid_of_stepPreservesGrid hstep (Or.inl hs)
-  · rw [if_neg hs]
+  · rw [ite_eq_right hs]
     have hstr : s.stringMode = false := by
       rcases h : s.stringMode with _ | _
       · rfl
       · exact absurd h hs
     by_cases hp : decodeChar (s.grid.get s.pc.1 s.pc.2) = .put
-    · rw [if_pos hp]
+    · rw [ite_eq_left hp]
       exact step_grid_put hstep hstr hp
-    · rw [if_neg hp]
+    · rw [ite_eq_right hp]
       exact step_grid_of_stepPreservesGrid hstep (Or.inr hp)
 
 /-- The writes performed by the first `n` steps from `s`, in order. A step that
@@ -211,7 +211,7 @@ theorem run_grid_writes (s : State w h) (n : ℕ) (s' : State w h)
       · rw [run, hrun] at h
         cases h
       · rw [run, hrun] at h
-        have hstep : step sₙ = some s' := by simpa only using h
+        have hstep : step sₙ = some s' := h
         have hsₙ := ih sₙ hrun
         have hws : runWrites (n + 1) s =
             match stepWrite sₙ with
@@ -257,7 +257,7 @@ theorem run_grid_invariant_of_noPut {s : State w h} (hw : 0 < w) (hh : 0 < h)
       · rw [run, hrun] at h
         cases h
       · rw [run, hrun] at h
-        have hstep : step sₙ = some s' := by simpa only using h
+        have hstep : step sₙ = some s' := h
         have hsₙ : sₙ.grid = s.grid := ih sₙ hrun
         have hgₙ : gridNoPut sₙ.grid := by
           rw [hsₙ]; exact hg

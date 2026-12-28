@@ -124,7 +124,7 @@ theorem playfield_boot_push (prog : CMProgram) (hne : prog ≠ [])
       exact blockCell_ne_zero prog j c hcj)]
   unfold bootCells lastCellAt
   simp only [List.foldl_cons, List.foldl_nil, he0, Nat.zero_mod]
-  rw [if_neg (by
+  rw [ite_eq_right (by
     rintro ⟨h1, -⟩
     rw [Nat.mod_eq_of_lt (by omega : 1 < playfieldWidth prog)] at h1
     omega)]

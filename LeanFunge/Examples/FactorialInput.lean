@@ -100,7 +100,7 @@ theorem countDown_step (k : Int) (hk : k ≠ 0) (d : Direction) (rest : Stack) (
   simp only [
     run, step, stepState, factorialAt, factorialInput_cells, decodeChar, stepPos, Stack.push,
     Stack.top, Stack.pop, Stack.drop, Stack.dup, Stack.applyBinary, Direction.chooseH, hk,
-    Int.ofNat_eq_natCast, Option.bind_some, ↓Char.isValue, ↓reduceIte, Nat.add_one_sub_one,
+    Option.bind_some, ↓Char.isValue, ↓reduceIte, Nat.add_one_sub_one,
     Nat.reduceAdd, Nat.reduceMod, Nat.zero_mod, Nat.one_mod, Nat.mod_self, zero_add,
     Char.reduceEq, imp_self]
 
@@ -111,7 +111,7 @@ theorem countDown_exit (d : Direction) (rest : Stack) (out : String) :
   simp only [
     run, step, stepState, factorialAt, factorialInput_cells, decodeChar, stepPos, Stack.push,
     Stack.top, Stack.pop, Stack.drop, Stack.dup, Direction.chooseH, Option.bind_some,
-    ↓Char.isValue, ↓reduceIte, Nat.add_one_sub_one, Nat.reduceAdd, Nat.reduceMod, Nat.zero_mod,
+    ↓Char.isValue, ↓reduceIte, Nat.reduceAdd, Nat.reduceMod, Nat.zero_mod,
     Nat.one_mod, zero_add, Char.reduceEq, imp_self]
 
 /-- The first loop turns `n` into `1, 1, 2, …, n`. -/
@@ -133,7 +133,7 @@ theorem multiply_step (a b : Int) (hb : b ≠ 0) (d : Direction) (rest : Stack)
     run 8 (factorialAt (7, 1) d (a :: b :: rest) out)
       = some (factorialAt (7, 1) .down (a * b :: rest) out) := by
   simp only [
-    run, step, stepState, factorialAt, factorialInput_cells, decodeChar, stepPos, Stack.push,
+    run, step, stepState, factorialAt, factorialInput_cells, decodeChar, stepPos,
     Stack.top, Stack.pop, Stack.drop, Stack.dup, Stack.swap, Stack.applyBinary,
     Direction.chooseH, hb, Option.bind_some, ↓Char.isValue, ↓reduceIte, Nat.add_one_sub_one,
     Nat.reduceAdd, Nat.reduceMod, Nat.zero_mod, Nat.one_mod, Nat.mod_self, zero_add,
@@ -160,7 +160,7 @@ theorem multiply_exit (a : Int) (d : Direction) (out : String) :
     run 7 (factorialAt (7, 1) d [a] out)
       = some (factorialAt (13, 0) .right [] (out ++ String.ofList (formatInt a))) := by
   simp only [
-    run, step, stepState, factorialAt, factorialInput_cells, decodeChar, stepPos, Stack.push,
+    run, step, stepState, factorialAt, factorialInput_cells, decodeChar, stepPos,
     Stack.top, Stack.pop, Stack.drop, Stack.dup, Stack.swap, Direction.chooseH,
     Option.bind_some, ↓Char.isValue, ↓reduceIte, Nat.add_one_sub_one, Nat.reduceAdd,
     Nat.reduceMod, Nat.zero_mod, Nat.one_mod, Nat.mod_self]

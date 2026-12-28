@@ -411,6 +411,6 @@ theorem run_pc_lt (hw : 0 < w) (hh : 0 < h) (n : ℕ) {s s' : State w h}
   rcases hn : run n s with _ | sn
   · rw [run, hn] at hrun; cases hrun
   · rw [run, hn] at hrun
-    exact step_pc_lt hw hh (by simpa only using hrun)
+    exact step_pc_lt hw hh hrun
 
 end LeanFunge

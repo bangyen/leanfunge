@@ -556,7 +556,7 @@ theorem deczBlock_decrement (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.len
     dir := .down } := by
     rw [show run 1 s = step s by rfl]
     rw [step_chooseV s hsm (by simpa only [hpc] using hc0) (n % counterVal c) [n] hstack]
-    simp only [hpc, hz, if_pos]
+    simp only [hpc, hz, ite_eq_left]
     rw [stepPos_down (playfieldWidth prog) (playfieldHeight prog) (entryColumn prog i + 4)
       (blockRow prog i) (by omega) (by omega)]
   have h2 : run 1 { s with

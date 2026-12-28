@@ -125,10 +125,10 @@ theorem stepChoice_current (s : State w h) : stepChoice s.dir s = step s := by
   unfold stepChoice
   by_cases hr : atRandom s = true
   · obtain ⟨hm, hcell⟩ := (atRandom_iff s).mp hr
-    rw [if_pos hr]
+    rw [ite_eq_left hr]
     unfold step
     simp only [hm, hcell, stepState]
-  · exact if_neg hr
+  · exact ite_eq_right hr
 
 /-- The relation permits exactly the outcomes of `stepChoice`: whatever
     direction is chosen, the step is allowed, and every allowed step arises from
@@ -138,15 +138,15 @@ theorem stepRel_iff_stepChoice (s : State w h) (s' : Option (State w h)) :
   constructor
   · rintro (hstep | ⟨d, hm, hcell, hs'⟩)
     · exact ⟨s.dir, hstep.trans (stepChoice_current s).symm⟩
-    · refine ⟨d, hs'.trans (if_pos ?_).symm⟩
+    · refine ⟨d, hs'.trans (ite_eq_left ?_).symm⟩
       exact (atRandom_iff s).mpr ⟨Bool.eq_false_iff.mpr hm, hcell⟩
   · rintro ⟨d, rfl⟩
     unfold stepChoice
     by_cases hr : atRandom s = true
     · obtain ⟨hm, hcell⟩ := (atRandom_iff s).mp hr
-      rw [if_pos hr]
+      rw [ite_eq_left hr]
       exact stepRel_random_choice s hm hcell d
-    · rw [if_neg hr]
+    · rw [ite_eq_right hr]
       exact Or.inl rfl
 
 end LeanFunge

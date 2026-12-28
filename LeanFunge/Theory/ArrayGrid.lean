@@ -79,11 +79,11 @@ theorem ofArray_toArray (g : Grid w h) : Grid.ofArray g.toArray g = g := by
     have hmod : (y * w + x) % w = x := by
       rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hin.1]
     unfold Grid.toArray
-    rw [if_pos hin, Array.getD_eq_getD_getElem?, Array.getElem?_ofFn,
-      dif_pos (cell_index_lt hin.1 hin.2), Option.getD_some]
+    rw [ite_eq_left hin, Array.getD_eq_getD_getElem?, Array.getElem?_ofFn,
+      dite_eq_left (cell_index_lt hin.1 hin.2), Option.getD_some]
     change g.cells ((y * w + x) / w) ((y * w + x) % w) = g.cells y x
     rw [hdiv, hmod]
-  · exact if_neg hin
+  · exact ite_eq_right hin
 
 /-- `putArray` implements `put`. -/
 theorem put_ofArray (hw : 0 < w) (hh : 0 < h) (cells : Array Char)
@@ -97,16 +97,16 @@ theorem put_ofArray (hw : 0 < w) (hh : 0 < h) (cells : Array Char)
   unfold Grid.ofArray Grid.putArray
   dsimp only
   by_cases hin : xx < w ∧ yy < h
-  · rw [if_pos hin, if_pos hin, Array.getD_eq_getD_getElem?, Array.getD_eq_getD_getElem?,
+  · rw [ite_eq_left hin, ite_eq_left hin, Array.getD_eq_getD_getElem?, Array.getD_eq_getD_getElem?,
       Array.getElem?_setIfInBounds]
     by_cases heq : xx = x % w ∧ yy = y % h
-    · rw [if_pos heq, heq.1, heq.2, if_pos rfl, if_pos (hsize ▸ cell_index_lt hx hy),
+    · rw [ite_eq_left heq, heq.1, heq.2, ite_eq_left rfl, ite_eq_left (hsize ▸ cell_index_lt hx hy),
         Option.getD_some]
-    · rw [if_neg heq, if_neg]
+    · rw [ite_eq_right heq, ite_eq_right]
       intro hidx
       have hcell := cell_index_inj hx hin.1 hidx
       exact heq ⟨hcell.1.symm, hcell.2.symm⟩
-  · rw [if_neg hin, if_neg hin, if_neg]
+  · rw [ite_eq_right hin, ite_eq_right hin, ite_eq_right]
     rintro ⟨rfl, rfl⟩
     exact hin ⟨hx, hy⟩
 
@@ -136,11 +136,11 @@ theorem stepChoice_grid_ofArray {s s' : State w h} (hw : 0 < w) (hh : 0 < h)
     have hwrite : stepWrite s = none := by
       unfold stepWrite
       simp only [hm, hcell, Bool.false_eq_true, reduceCtorEq, ↓reduceIte]
-    rw [if_pos hr] at hstep
+    rw [ite_eq_left hr] at hstep
     injection hstep with hs'
     rw [← hs', hwrite]
     exact hgrid
-  · rw [if_neg hr] at hstep
+  · rw [ite_eq_right hr] at hstep
     exact step_grid_ofArray hw hh cells hsize outside hgrid hstep
 
 end LeanFunge

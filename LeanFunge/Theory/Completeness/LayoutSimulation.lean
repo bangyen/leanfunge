@@ -174,7 +174,7 @@ theorem encode_mod_zero (c : Fin 2) (s : CMState) :
   fin_cases c
   · simp only [encodeState, counterVal, CMInstr.read, Int.ofNat_eq_natCast,
       Fin.zero_eta, Fin.isValue,
-      if_pos, EuclideanDomain.mod_eq_zero, ne_eq]
+      ite_eq_left, EuclideanDomain.mod_eq_zero, ne_eq]
     have hdvd : (2 : Int) ∣ (encode s.c1 s.c2 : Int) ↔ (2 : ℕ) ∣ encode s.c1 s.c2 := by
       simpa only [Nat.cast_ofNat] using (Int.natCast_dvd_natCast (m := 2) (n := encode s.c1 s.c2))
     rw [hdvd]

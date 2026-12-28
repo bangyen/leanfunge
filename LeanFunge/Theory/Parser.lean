@@ -66,17 +66,17 @@ theorem digitValue_ofNat (d : Nat) (hd : d < 10) :
 /-- Every decimal digit of a natural number is a single digit. -/
 theorem natDigits_digit_lt (n : Nat) : ∀ d ∈ natDigits n, d < 10 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       by_cases hn : n < 10
       · unfold natDigits
-        rw [if_pos hn]
+        rw [ite_eq_left hn]
         intro d hd
         rw [List.mem_singleton] at hd
         subst d
         exact hn
       · have hdiv : n / 10 < n := by omega
         unfold natDigits
-        rw [if_neg hn]
+        rw [ite_eq_right hn]
         intro d hd
         rw [List.mem_append] at hd
         rcases hd with hd | hd
@@ -89,10 +89,10 @@ theorem natDigits_digit_lt (n : Nat) : ∀ d ∈ natDigits n, d < 10 := by
     number. -/
 theorem natDigitsValue_natDigits (n : Nat) : natDigitsValue (natDigits n) = n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       by_cases hn : n < 10
       · unfold natDigits
-        rw [if_pos hn]
+        rw [ite_eq_left hn]
         simp only [natDigitsValue, List.foldl_cons, List.foldl_nil, Nat.zero_mul, Nat.zero_add]
       · have hdiv : n / 10 < n := by omega
         have hmain : natDigitsValue (natDigits (n / 10) ++ [n % 10]) = n := by
@@ -104,7 +104,7 @@ theorem natDigitsValue_natDigits (n : Nat) : natDigitsValue (natDigits n) = n :=
           change (n / 10) * 10 + (n % 10) = n
           omega
         unfold natDigits
-        rw [if_neg hn]
+        rw [ite_eq_right hn]
         exact hmain
 
 /-- Reconstructing the digit characters of a natural number via `digitsValue`
@@ -150,7 +150,7 @@ theorem takeDigits_all_digits (ds : List Char) :
         intro c' hc'
         exact h c' (by simp only [List.mem_cons, hc', or_true])
       unfold takeDigits
-      rw [if_pos hc]
+      rw [ite_eq_left hc]
       rw [ih hcs]
 
 /-- A digit is not whitespace. -/
@@ -173,7 +173,7 @@ theorem skipSpaces_no_space (ds : List Char) :
       intro h
       have hc : c.isWhitespace = false := h c (by simp only [List.mem_cons, true_or])
       unfold skipSpaces
-      rw [if_neg (Bool.eq_false_iff.mp hc)]
+      rw [ite_eq_right (Bool.eq_false_iff.mp hc)]
 
 /-- Parsing the digit characters of a natural number consumes everything and
     reconstructs the number. -/
@@ -201,10 +201,10 @@ theorem parseInt_natDigits (n : Nat) :
     intro h
     by_cases hn : n < 10
     · unfold natDigits at h
-      rw [if_pos hn] at h
+      rw [ite_eq_left hn] at h
       exact (by simp only [ne_eq, List.cons_ne_self, not_false_eq_true] : [n] ≠ []) h
     · unfold natDigits at h
-      rw [if_neg hn] at h
+      rw [ite_eq_right hn] at h
       exact (by
         simp only [List.append_eq_nil_iff, List.cons_ne_self, and_false, not_false_eq_true] :
           ¬ natDigits (n / 10) ++ [n % 10] = []) h
@@ -233,7 +233,7 @@ theorem parseInt_natDigits (n : Nat) :
         Prod.mk.injEq]
       rw [← hc, htake]
       simp only [true_and]
-      simpa only using congrArg (fun v : Nat => (v : Int)) (digitsValue_natDigits n)
+      exact congrArg (fun v : Nat => (v : Int)) (digitsValue_natDigits n)
 
 /-- `skipSpaces` returns a suffix of the input stream. -/
 theorem skipSpaces_suffix (input : List Char) :
@@ -245,8 +245,8 @@ theorem skipSpaces_suffix (input : List Char) :
       by_cases hc : c.isWhitespace = true
       · rcases ih with ⟨pre, hpre⟩
         refine ⟨c :: pre, ?_⟩
-        rw [if_pos hc, List.cons_append, ← hpre]
-      · exact ⟨[], (if_neg hc).symm⟩
+        rw [ite_eq_left hc, List.cons_append, ← hpre]
+      · exact ⟨[], (ite_eq_right hc).symm⟩
 
 /-- `takeDigits` returns the leading digits and the rest, which is a suffix of
     the input. -/
@@ -257,12 +257,12 @@ theorem takeDigits_suffix (input : List Char) :
   | cons c rest ih =>
       by_cases hc : 48 ≤ c.toNat ∧ c.toNat ≤ 57
       · unfold takeDigits
-        rw [if_pos hc]
+        rw [ite_eq_left hc]
         rcases htake : takeDigits rest with ⟨ds, rest'⟩
         have hih : rest = ds ++ rest' := by simpa only [htake] using ih
         simp only [hih, List.cons_append]
       · unfold takeDigits
-        rw [if_neg hc]
+        rw [ite_eq_right hc]
         rfl
 
 /-- Parsing an all-whitespace input consumes everything and yields `0`. -/

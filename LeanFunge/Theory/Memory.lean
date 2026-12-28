@@ -65,7 +65,7 @@ theorem selfmod_grid (s : State 10 1) (h : run 8 selfmodState = some s) :
     s.grid = Grid.put selfmodGrid 8 0 '@' := by
   have hw := run_grid_writes selfmodState 8 s h
   rw [selfmod_runWrites] at hw
-  simpa only [List.foldl_cons, List.foldl_nil] using hw
+  exact hw
 
 /-- Every cell of the self-writing program other than `(8, 0)` is unchanged. -/
 theorem selfmod_grid_other (s : State 10 1) (h : run 8 selfmodState = some s)
@@ -87,7 +87,7 @@ theorem exec_grid (s : State 10 1) (h : run 7 execState = some s) :
     s.grid = Grid.put execGrid 7 0 '1' := by
   have hw := run_grid_writes execState 7 s h
   rw [exec_runWrites] at hw
-  simpa only [List.foldl_cons, List.foldl_nil] using hw
+  exact hw
 
 /-- Every cell of the write-and-execute program other than `(7, 0)` is
     unchanged. -/

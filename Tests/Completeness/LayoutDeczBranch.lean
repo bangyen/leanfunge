@@ -16,11 +16,11 @@ open LeanFunge.Completeness
 
 /-- On an even encoding the `decz` block divides the value and exits down. -/
 example :
-    ((run 5 { State.init (playfieldOf layoutProgram) with
+    ((run 5 { State.init (playfieldOf '1' layoutProgram) with
         stack := [Int.ofNat 0, Int.ofNat 8], pc := (8, 6) }).map (fun s => (s.stack, s.pc)))
       = some ([Int.ofNat 4], (9, 10)) := by
   let S : State (playfieldWidth layoutProgram) (playfieldHeight layoutProgram) :=
-    { State.init (playfieldOf layoutProgram) with
+    { State.init (playfieldOf '1' layoutProgram) with
       stack := [Int.ofNat 0, Int.ofNat 8], pc := (8, 6) }
   change ((run 5 S).map (fun s => (s.stack, s.pc))) = some ([Int.ofNat 4], (9, 10))
   have h := deczBlock_decrement (prog := layoutProgram) (i := 1) (hi1 := by decide)
@@ -33,11 +33,11 @@ example :
 /-- On an odd encoding the `decz` block sends the pointer up the corridor
     column. -/
 example :
-    ((run 1 { State.init (playfieldOf layoutProgram) with
+    ((run 1 { State.init (playfieldOf '1' layoutProgram) with
         stack := [Int.ofNat 1, Int.ofNat 3], pc := (8, 6) }).map (fun s => (s.pc, s.dir)))
       = some ((8, 5), .up) := by
   let S : State (playfieldWidth layoutProgram) (playfieldHeight layoutProgram) :=
-    { State.init (playfieldOf layoutProgram) with
+    { State.init (playfieldOf '1' layoutProgram) with
       stack := [Int.ofNat 1, Int.ofNat 3], pc := (8, 6) }
   change ((run 1 S).map (fun s => (s.pc, s.dir))) = some ((8, 5), .up)
   have h := deczBlock_jump (prog := layoutProgram) (i := 1) (hi1 := by decide)

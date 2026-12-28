@@ -112,6 +112,8 @@ namespace LeanFunge
 
 namespace Completeness
 
+variable {push : Char}
+
 /-- The cell that header row `y` places at column `x`: the corridor turn at
     the branch column, the drop `v` at the target's entry column, or a
     space. -/
@@ -309,7 +311,7 @@ theorem lastCellAt_block_i_any (prog : CMProgram) (i : ℕ) (hi : i < prog.lengt
 theorem playfield_row_at (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
     (dx dy : ℕ) (hdy : dy < blockHeight (prog.getD i .halt))
     (hx : entryColumn prog i + dx < playfieldWidth prog) :
-    (playfieldOf prog).get (entryColumn prog i + dx) (blockRow prog i + dy)
+    (playfieldOf push prog).get (entryColumn prog i + dx) (blockRow prog i + dy)
       = blockBodyAt (prog.getD i .halt) dx dy := by
   let pw := playfieldWidth prog
   let ph := playfieldHeight prog
@@ -564,7 +566,7 @@ theorem playfield_header_get (prog : CMProgram) (x y : ℕ) (hy : y < prog.lengt
     (ht : ∀ c : Fin 2, ∀ k : ℕ,
       (prog.getD y .halt = .decz c k ∨ prog.getD y .halt = .jump k) → k < prog.length)
     (hx : x < playfieldWidth prog) (hb : y = 0 → 2 ≤ x) :
-    (playfieldOf prog).get x y = corridorRowAt prog x y := by
+    (playfieldOf push prog).get x y = corridorRowAt prog x y := by
   let pw := playfieldWidth prog
   let ph := playfieldHeight prog
   have hH : y < playfieldHeight prog := by
@@ -610,13 +612,13 @@ theorem fallthrough_drop (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length
     (hsm : s.stringMode = false)
     (hpc : s.pc =
       (entryColumn prog (i + 1), blockRow prog i + (blockHeight (prog.getD i .halt) - 1)))
-    (hdir : s.dir = .down) (hgrid : s.grid = playfieldOf prog) :
+    (hdir : s.dir = .down) (hgrid : s.grid = playfieldOf push prog) :
     run 1 s = some { s with
       pc := (entryColumn prog (i + 1), blockRow prog (i + 1)),
       dir := .down } := by
-  have hspace : (playfieldOf prog).get (entryColumn prog (i + 1))
+  have hspace : (playfieldOf push prog).get (entryColumn prog (i + 1))
       (blockRow prog i + (blockHeight (prog.getD i .halt) - 1)) = ' ' := by
-    have hpb := playfield_block_get prog i hi1 (blockWidth (prog.getD i .halt))
+    have hpb := playfield_block_get (push := push) prog i hi1 (blockWidth (prog.getD i .halt))
         (blockHeight (prog.getD i .halt) - 1) (by rfl)
           (by have := blockHeight_pos (prog.getD i .halt); omega)
     rw [← entryColumn_succ] at hpb
@@ -744,7 +746,7 @@ theorem blockBodyAt_exit_or_space (instr : CMInstr) (dy : ℕ) (hdy : dy < block
     are spaces. -/
 theorem corridorUp_cell (prog : CMProgram) (i r : ℕ) (hi : i < prog.length)
     (hwell : wellFormed prog) (hrow : i < r) (hr : r < blockRow prog i) :
-    (playfieldOf prog).get (branchColumn prog i) r = ' ' := by
+    (playfieldOf push prog).get (branchColumn prog i) r = ' ' := by
   let C := branchColumn prog i
   have hC : C = entryColumn prog i + blockWidth (prog.getD i .halt) - 1 := rfl
   have hwi1 : 1 ≤ blockWidth (prog.getD i .halt) := blockWidth_pos _
@@ -772,7 +774,7 @@ theorem corridorUp_cell (prog : CMProgram) (i r : ℕ) (hi : i < prog.length)
     omega
   by_cases hhead : r < prog.length
   · have hC2 : 2 ≤ C := branchColumn_two prog i
-    have hcell := playfield_header_get prog C r (by omega)
+    have hcell := playfield_header_get (push := push) prog C r (by omega)
       (fun c k hk => hwell r (by omega) c k hk) hCW (fun _ => hC2)
     rw [hcell]
     cases hget : prog.getD r .halt with
@@ -833,7 +835,7 @@ theorem corridorUp_cell (prog : CMProgram) (i r : ℕ) (hi : i < prog.length)
         rw [hC]
         omega
       omega
-    have hcell := playfield_row_at prog j (by omega)
+    have hcell := playfield_row_at (push := push) prog j (by omega)
       (C - entryColumn prog j) (r - blockRow prog j) (by omega) (by omega)
     have hc1 : entryColumn prog j + (C - entryColumn prog j) = C := by omega
     have hc2 : blockRow prog j + (r - blockRow prog j) = r := by omega

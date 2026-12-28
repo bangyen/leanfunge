@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
 import LeanFunge.Theory.Completeness.LayoutSimulation
+import LeanFunge.Theory.Output
+import LeanFunge.Theory.StepOps
 
 /-!
 # The Boot Prelude
@@ -19,6 +21,10 @@ The prelude is two cells on row 0: a `1` in column 0 — the boot column, which
 Running them pushes `1 = encodeState (startCM 0 0)` and turns the pointer down
 into the shared descent that every corridor into block 0 already uses.
 
+The cell in column 0 is a parameter of the layout, called `push`. With `&` there
+instead of `1`, the start state is read from the input, so one playfield can be
+run on many start states.
+
 These lemmas need `wellPlaced` rather than `wellFormed`. A block's exit `v`
 deliberately sits in its *successor's* entry column, so the strict column bound
 holds only when the last instruction is a `halt` — which is exactly what
@@ -30,12 +36,15 @@ holds only when the last instruction is a `halt` — which is exactly what
 * `playfield_boot_push`: Column zero of row zero holds the boot push.
 * `boot_run`: The prelude carries `State.init` to `playfieldStart`.
 * `boot_halts_iff`: The compiled playfield halts exactly when the machine does.
+* `boot_input_halts_iff`: The same with the first counter read from the input.
 * `step_push_one`: Pushing the digit one.
 -/
 
 namespace LeanFunge
 
 namespace Completeness
+
+variable {push : Char}
 
 open Grid
 
@@ -106,7 +115,7 @@ theorem blockCellList_col_lt (prog : CMProgram) (j : ℕ) (c : (ℕ × ℕ) × C
     zero, so the prelude cell survives every later fold. -/
 theorem playfield_boot_push (prog : CMProgram) (hne : prog ≠ [])
     (hwp : wellPlaced prog) :
-    (playfieldOf prog).get 0 0 = '1' := by
+    (playfieldOf push prog).get 0 0 = push := by
   have hlen : 0 < prog.length := List.length_pos_of_ne_nil hne
   have he0 : entryColumn prog 0 = 1 := rfl
   have hw2 : 2 ≤ playfieldWidth prog := by
@@ -128,7 +137,7 @@ theorem playfield_boot_push (prog : CMProgram) (hne : prog ≠ [])
     rintro ⟨h1, -⟩
     rw [Nat.mod_eq_of_lt (by omega : 1 < playfieldWidth prog)] at h1
     omega)]
-  simp only [and_self, ↓reduceIte, ↓Char.isValue]
+  simp only [and_self, ↓reduceIte]
 
 /-- Pushing the digit one. -/
 theorem step_push_one {gw gh : ℕ} (s : State gw gh)
@@ -140,13 +149,19 @@ theorem step_push_one {gw gh : ℕ} (s : State gw gh)
   unfold step
   simp only [decodeChar, stepState, Stack.push, hm, hcell]
 
-/-- The boot prelude carries `State.init` to `playfieldStart` for the all-zero
-    machine state. The run is: push `1` at the boot cell and move right; turn
-    down at block zero's entry column; then descend the header rows, every one
-    of which is a space or another edge's drop. -/
-theorem boot_run (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog) :
-    run (prog.length + 1) (State.init (playfieldOf prog))
-      = some (playfieldStart prog (CMInstr.startCM 0 0)) := by
+/-- The boot prelude carries `State.init`, with some input, to `playfieldStart`.
+    The boot cell may be any instruction that turns the input into the encoded
+    start state (`hpush`). From there the pointer moves right, turns down at
+    block zero's entry column, and descends the header rows, every one of which
+    is a space or another edge's drop. -/
+theorem boot_run (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog)
+    (input : List Char) (c1 c2 : ℕ)
+    (hpush : step { State.init (playfieldOf push prog) with input := input }
+      = some { State.init (playfieldOf push prog) with
+          stack := [encodeState (CMInstr.startCM c1 c2)],
+          pc := stepPos (playfieldWidth prog) (playfieldHeight prog) .right (0, 0) }) :
+    run (prog.length + 1) { State.init (playfieldOf push prog) with input := input }
+      = some (playfieldStart push prog (CMInstr.startCM c1 c2)) := by
   have hwell := hwp.1
   have hlen : 0 < prog.length := List.length_pos_of_ne_nil hne
   have he0 : entryColumn prog 0 = 1 := rfl
@@ -157,36 +172,33 @@ theorem boot_run (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog) 
   have hh : prog.length < playfieldHeight prog := by
     have := blockRow_strict_mono prog hlen
     unfold playfieldHeight; omega
-  -- step one: the push at the boot cell, moving right
-  have hpush : step (State.init (playfieldOf prog))
-      = some { State.init (playfieldOf prog) with
-          stack := [1], pc := (1, 0) } := by
-    rw [step_push_one _ rfl (playfield_boot_push prog hne hwp)]
-    congr 1
-    have hhpos : 0 < playfieldHeight prog := by omega
-    simp only [State.init, stepPos, Stack.push,
-      Nat.mod_eq_of_lt hw, Nat.mod_eq_of_lt hhpos]
+  -- step one: the boot cell, moving right
+  have hpc1 : stepPos (playfieldWidth prog) (playfieldHeight prog) .right (0, 0) = (1, 0) := by
+    simp only [stepPos, Nat.mod_eq_of_lt hw,
+      Nat.mod_eq_of_lt (by omega : 0 < playfieldHeight prog)]
+  rw [hpc1] at hpush
   -- step two: the turn down at block zero's entry column
   have hhpos : 0 < playfieldHeight prog := by omega
-  have hturn : step { State.init (playfieldOf prog) with
-        stack := [1], pc := (1, 0) }
-      = some { State.init (playfieldOf prog) with
-          stack := [1], pc := (1, 1), dir := .down } := by
+  have hturn : step { State.init (playfieldOf push prog) with
+        stack := [encodeState (CMInstr.startCM c1 c2)], pc := (1, 0) }
+      = some { State.init (playfieldOf push prog) with
+          stack := [encodeState (CMInstr.startCM c1 c2)], pc := (1, 1), dir := .down } := by
     rw [step_dir_down _ rfl (by
-      have := playfield_boot_turn prog hne
+      have := playfield_boot_turn (push := push) prog hne
       rwa [he0] at this)]
     congr 1
     simp only [stepPos, Nat.mod_eq_of_lt hw,
       Nat.mod_eq_of_lt (by omega : (1:ℕ) < playfieldHeight prog)]
   -- the remaining steps descend the header rows to block zero's entry
   have hdesc : run (prog.length - 1)
-      { State.init (playfieldOf prog) with
-        stack := [1], pc := (1, 1), dir := .down }
-      = some { State.init (playfieldOf prog) with
-          stack := [1], pc := (1, prog.length), dir := .down } := by
+      { State.init (playfieldOf push prog) with
+        stack := [encodeState (CMInstr.startCM c1 c2)], pc := (1, 1), dir := .down }
+      = some { State.init (playfieldOf push prog) with
+          stack := [encodeState (CMInstr.startCM c1 c2)],
+          pc := (1, prog.length), dir := .down } := by
     have hrun := run_down
-      (s := { State.init (playfieldOf prog) with
-              stack := [1], pc := (1, 1), dir := .down })
+      (s := { State.init (playfieldOf push prog) with
+              stack := [encodeState (CMInstr.startCM c1 c2)], pc := (1, 1), dir := .down })
       (n := prog.length - 1) (x := 1) (y := 1) rfl
       (by simp only [Nat.mod_eq_of_lt hw,
             Nat.mod_eq_of_lt (by omega : (1:ℕ) < playfieldHeight prog)])
@@ -201,7 +213,7 @@ theorem boot_run (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog) 
             Nat.mod_eq_of_lt (by omega : (1:ℕ) < playfieldHeight prog)] using hstep
         rw [hpos]
         have hlt : 1 + k < blockRow prog 0 := by rw [hbr0]; omega
-        have hcell := corridorDown_cell prog 0 hlen hwell (1 + k) hlt
+        have hcell := corridorDown_cell (push := push) prog 0 hlen hwell (1 + k) hlt
         rw [he0] at hcell
         exact hcell)
     rw [hrun]
@@ -216,16 +228,18 @@ theorem boot_run (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog) 
         Nat.mod_eq_of_lt (by omega : (1:ℕ) < playfieldHeight prog)] using hstep
     rw [hpos]
   -- assemble: push, turn, then the descent
-  have hstep2 : run 2 (State.init (playfieldOf prog))
-      = some { State.init (playfieldOf prog) with
-          stack := [1], pc := (1, 1), dir := .down } := by
-    have h1 : run 1 (State.init (playfieldOf prog))
-        = some { State.init (playfieldOf prog) with stack := [1], pc := (1, 0) } := by
+  have hstep2 : run 2 { State.init (playfieldOf push prog) with input := input }
+      = some { State.init (playfieldOf push prog) with
+          stack := [encodeState (CMInstr.startCM c1 c2)], pc := (1, 1), dir := .down } := by
+    have h1 : run 1 { State.init (playfieldOf push prog) with input := input }
+        = some { State.init (playfieldOf push prog) with
+            stack := [encodeState (CMInstr.startCM c1 c2)], pc := (1, 0) } := by
       rw [run, run, Option.bind]
       exact hpush
-    have h2 : run 1 { State.init (playfieldOf prog) with stack := [1], pc := (1, 0) }
-        = some { State.init (playfieldOf prog) with
-            stack := [1], pc := (1, 1), dir := .down } := by
+    have h2 : run 1 { State.init (playfieldOf push prog) with
+          stack := [encodeState (CMInstr.startCM c1 c2)], pc := (1, 0) }
+        = some { State.init (playfieldOf push prog) with
+            stack := [encodeState (CMInstr.startCM c1 c2)], pc := (1, 1), dir := .down } := by
       rw [run, run, Option.bind]
       exact hturn
     exact run_append _ _ _ 1 1 h1 h2
@@ -233,21 +247,33 @@ theorem boot_run (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog) 
   rw [show prog.length + 1 = 2 + (prog.length - 1) by omega]
   rw [htotal]
   unfold playfieldStart blockEntry
-  have henc : encodeState { pc := 0, c1 := 0, c2 := 0 } = 1 := by
-    simp only [encodeState, encode, pow_zero, mul_one,
-      Int.ofNat_eq_natCast, Nat.cast_one]
-  simp only [CMInstr.startCM, hbr0, henc, he0]
+  simp only [CMInstr.startCM, hbr0, he0]
 
 /-- The compiled playfield, started the ordinary way, halts exactly when the
     machine does. -/
 theorem boot_halts_iff (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog) :
-    halts (State.init (playfieldOf prog))
+    halts (State.init (playfieldOf '1' prog))
       ↔ CMInstr.halts prog (CMInstr.startCM 0 0) := by
-  rw [halts_iff_of_run _ _ _ (boot_run prog hne hwp)]
-  exact simulation_halts_iff prog hwp (CMInstr.startCM 0 0)
-    (by
-      have := List.length_pos_of_ne_nil hne
-      simpa only [CMInstr.startCM, gt_iff_lt] using this)
+  have hpush := step_push_one (State.init (playfieldOf '1' prog)) rfl
+    (playfield_boot_push prog hne hwp)
+  refine (halts_iff_of_run _ _ _ (boot_run prog hne hwp [] 0 0 hpush)).trans ?_
+  exact simulation_halts_iff prog hwp _ (List.length_pos_of_ne_nil hne)
+
+/-- With `&` as the boot cell, the compiled playfield takes the machine's first
+    counter from its input: given `2 ^ c1`, it halts exactly when the machine
+    does from `c1`. -/
+theorem boot_input_halts_iff (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog)
+    (c1 : ℕ) :
+    halts { State.init (playfieldOf '&' prog) with input := (toString (2 ^ c1)).toList }
+      ↔ CMInstr.halts prog (CMInstr.startCM c1 0) := by
+  have henc : encodeState (CMInstr.startCM c1 0) = ((2 ^ c1 : ℕ) : ℤ) := by
+    simp only [encodeState, encode, CMInstr.startCM, pow_zero, mul_one, Int.ofNat_eq_natCast]
+  have hpush := step_inputInt
+    { State.init (playfieldOf '&' prog) with input := (toString (2 ^ c1)).toList } rfl
+    (playfield_boot_push prog hne hwp) [] _ (parseInt_toString (2 ^ c1))
+  rw [← henc] at hpush
+  refine (halts_iff_of_run _ _ _ (boot_run prog hne hwp _ c1 0 hpush)).trans ?_
+  exact simulation_halts_iff prog hwp _ (List.length_pos_of_ne_nil hne)
 
 end Completeness
 

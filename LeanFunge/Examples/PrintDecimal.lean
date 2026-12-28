@@ -186,9 +186,7 @@ theorem printDigits_run (ds : List ℕ) (d : Direction) (out : String) :
 /-- Reading the input leaves `n` on the stack. -/
 theorem printDecimal_read (n : ℕ) :
     run 1 (printDecimalState n) = some (printDecimalAt (1, 0) .right [(n : Int)] "") := by
-  have hparse : parseInt (toString n).toList = ([], (n : Int)) := by
-    rw [← parseInt_formatNat n]
-    exact congrArg parseInt (String.toList_ofList)
+  have hparse := parseInt_toString n
   simp only [
     run, step, stepState, printDecimalAt, printDecimalState, State.init, printDecimal_cells,
     decodeChar, stepPos, Stack.push, hparse, Option.bind_some, ↓Char.isValue, zero_add,

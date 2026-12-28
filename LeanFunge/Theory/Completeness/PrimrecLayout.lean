@@ -68,6 +68,8 @@ namespace LeanFunge
 
 namespace Completeness
 
+variable {push : Char}
+
 open Primrec
 
 /-- The sum type `CMInstr` is encoded through. -/
@@ -377,11 +379,11 @@ theorem primrec_blockCellList :
         (Primrec.const []))
 
 /-- The boot prelude's cells. -/
-theorem primrec_bootCells : Primrec bootCells := by
+theorem primrec_bootCells : Primrec (bootCells push) := by
   refine Primrec.of_eq ?_ (fun prog => rfl)
   refine Primrec.list_cons.comp
     (Primrec.pair (Primrec.pair (Primrec.const 0) (Primrec.const 0))
-      (Primrec.const '1')) ?_
+      (Primrec.const push)) ?_
   exact Primrec.list_cons.comp
     (Primrec.pair (Primrec.pair (primrec_entryColumn.comp
       (Primrec.pair Primrec.id (Primrec.const 0))) (Primrec.const 0))
@@ -389,7 +391,7 @@ theorem primrec_bootCells : Primrec bootCells := by
     (Primrec.const [])
 
 /-- Every placed cell of the playfield. -/
-theorem primrec_playfieldCells : Primrec playfieldCells := by
+theorem primrec_playfieldCells : Primrec (playfieldCells push) := by
   refine Primrec.of_eq ?_ (fun prog => rfl)
   refine Primrec.list_append.comp primrec_bootCells ?_
   refine Primrec.list_flatMap (Primrec.list_range.comp Primrec.list_length) ?_
@@ -428,7 +430,7 @@ theorem primrec_lastCellAt :
   · exact Primrec.fst.comp Primrec.snd
 
 /-- The playfield as text: a nested map over the row and column ranges. -/
-theorem primrec_playfieldRowsOf : Primrec playfieldRowsOf := by
+theorem primrec_playfieldRowsOf : Primrec (playfieldRowsOf push) := by
   refine Primrec.of_eq ?_ (fun prog => rfl)
   refine Primrec.list_map (Primrec.list_range.comp primrec_playfieldHeight) ?_
   refine Primrec₂.mk ?_

@@ -66,6 +66,8 @@ namespace LeanFunge
 
 namespace Completeness
 
+variable {push : Char}
+
 open CMInstr
 
 /-- Clamp a jump target into range: a target above `n` becomes `n`, and other
@@ -509,9 +511,9 @@ theorem normalize_halts_iff (prog : CMProgram) (s₀ : CMState) :
 theorem universal_simulation (prog : CMProgram) (s₀ : CMState) (hs₀ : s₀.pc < prog.length) :
     ∃ prog' : CMProgram,
       wellPlaced prog' ∧
-      (halts (playfieldStart prog' s₀) ↔ CMInstr.halts prog s₀) ∧
+      (halts (playfieldStart push prog' s₀) ↔ CMInstr.halts prog s₀) ∧
       ∀ n : ℕ, ∃ m : ℕ,
-        (run m (playfieldStart prog' s₀)).map (fun s => s.stack)
+        (run m (playfieldStart push prog' s₀)).map (fun s => s.stack)
           = (CMInstr.run prog n s₀).map (fun s => [encodeState s]) := by
   refine ⟨normalize prog, wellPlaced_normalize prog, ?_, ?_⟩
   · have hlen : s₀.pc < (normalize prog).length := by
@@ -531,7 +533,7 @@ theorem universal_simulation (prog : CMProgram) (s₀ : CMState) (hs₀ : s₀.p
       omega
     rcases (simulation_map (normalize prog) (wellPlaced_normalize prog) s₀ hlen n) with ⟨m, hmap⟩
     refine ⟨m, ?_⟩
-    have hstack : (run m (playfieldStart (normalize prog) s₀)).map (fun s => s.stack)
+    have hstack : (run m (playfieldStart push (normalize prog) s₀)).map (fun s => s.stack)
         = (CMInstr.run (normalize prog) n s₀).map (fun s => [encodeState s]) := by
       have hproj := congrArg (fun o : Option ((ℕ × ℕ) × List Int) => o.map (fun t => t.2)) hmap
       rw [Option.map_map, Option.map_map] at hproj

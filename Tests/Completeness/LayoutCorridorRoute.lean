@@ -16,11 +16,11 @@ open LeanFunge.Completeness
 
 /-- A `decz` jump edge routes the pointer up, across, and down to its target. -/
 example :
-    ((run 20 { State.init (playfieldOf layoutProgram) with
+    ((run 20 { State.init (playfieldOf '1' layoutProgram) with
         pc := (8, 5), dir := .up }).map (fun s => s.pc))
       = some (12, 13) := by
   let S : State (playfieldWidth layoutProgram) (playfieldHeight layoutProgram) :=
-    { State.init (playfieldOf layoutProgram) with pc := (8, 5), dir := .up }
+    { State.init (playfieldOf '1' layoutProgram) with pc := (8, 5), dir := .up }
   change ((run ((blockRow layoutProgram 1 - 1)
       + (if entryColumn layoutProgram 3 ≥ branchColumn layoutProgram 1 then
            entryColumn layoutProgram 3 - branchColumn layoutProgram 1
@@ -39,12 +39,12 @@ example :
 
 /-- A `jump` edge to an earlier block routes the pointer up and left. -/
 example :
-    ((run 4 { State.init (playfieldOf [.jump 0, .halt]) with
+    ((run 4 { State.init (playfieldOf '1' [.jump 0, .halt]) with
         pc := (2, 1), dir := .up }).map (fun s => s.pc))
       = some (1, 2) := by
   let prog : CMProgram := [.jump 0, .halt]
   let S : State (playfieldWidth prog) (playfieldHeight prog) :=
-    { State.init (playfieldOf prog) with pc := (2, 1), dir := .up }
+    { State.init (playfieldOf '1' prog) with pc := (2, 1), dir := .up }
   change ((run ((blockRow prog 0 - 0)
       + (if entryColumn prog 0 ≥ branchColumn prog 0 then
            entryColumn prog 0 - branchColumn prog 0

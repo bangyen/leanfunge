@@ -155,7 +155,8 @@ The implementation is organized into `Core` (definitions), `Theory`
   undecidable (`befunge_undecidable`), and every recursively enumerable
   predicate reduces to it (`befunge_halting_hard`). Nothing is assumed: the
   universality of two-counter machines, Minsky's theorem, is proved here from
-  mathlib's partial recursive functions (`twoCounter_halting_hard`). The
+  mathlib's partial recursive functions (`twoCounter_halting_hard`). One fixed
+  program that reads a number is enough (`exists_universal_program`). The
   statements are phrased over program *text*, since `Grid` holds a function and
   so no state-based domain is `Primcodable`; see
   [`UNDECIDABILITY.md`](UNDECIDABILITY.md).
@@ -245,8 +246,8 @@ unspecified; LeanFunge makes the following choices, all documented in
 - The completeness development (`Theory.Completeness`) is complete for
   Befunge-93's side: `universal_simulation` gives *every* two-counter machine
   a playfield that simulates it, and `twoCounter_halting_hard` shows such
-  machines are universal. The results are about halting: inputs are built into
-  the program rather than read with `&`. The
+  machines are universal. The results are about halting: no program is
+  constructed that prints the value of an arbitrary computable function. The
   construction does not require changing the fixed-grid semantics: unbounded
   memory comes from the unbounded stack, and the finite playfield supplies
   only finite control.

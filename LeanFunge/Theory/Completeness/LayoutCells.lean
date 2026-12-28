@@ -103,6 +103,8 @@ namespace LeanFunge
 
 namespace Completeness
 
+variable {push : Char}
+
 /-- The cells of a block's body, positioned by the entry column and row. -/
 def blockBodyCells (instr : CMInstr) (D y : ℕ) : List ((ℕ × ℕ) × Char) :=
   match instr with
@@ -154,12 +156,12 @@ theorem blockCellList_eq (prog : CMProgram) (i : ℕ) :
   cases prog.getD i .halt <;> rfl
 
 /-- The flattened list of all placed cells, in fold order. -/
-def playfieldCells (prog : CMProgram) : List ((ℕ × ℕ) × Char) :=
-  bootCells prog ++ List.flatMap (fun i => blockCellList prog i) (List.range prog.length)
+def playfieldCells (push : Char) (prog : CMProgram) : List ((ℕ × ℕ) × Char) :=
+  bootCells push prog ++ List.flatMap (fun i => blockCellList prog i) (List.range prog.length)
 
 /-- The boot prelude occupies only row 0 of the header. -/
 theorem bootCells_row (prog : CMProgram) (c : (ℕ × ℕ) × Char)
-    (hc : c ∈ bootCells prog) : c.1.2 = 0 := by
+    (hc : c ∈ bootCells push prog) : c.1.2 = 0 := by
   unfold bootCells at hc
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
   rcases hc with h | h <;> rw [h]
@@ -188,11 +190,12 @@ theorem foldl_bind_put (prog : CMProgram)
     (List.range prog.length).foldl
         (fun g i =>
           (blockCellList prog i).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g)
-        ((bootCells prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0)
-      = (playfieldCells prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0 := by
+        ((bootCells push prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0)
+      = (playfieldCells push prog).foldl
+        (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0 := by
   unfold playfieldCells
   rw [List.foldl_append]
-  generalize (bootCells prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0 = gb
+  generalize (bootCells push prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0 = gb
   induction List.range prog.length generalizing gb with
   | nil => rfl
   | cons x xs ih =>
@@ -240,10 +243,11 @@ theorem blockCell_ne_zero (prog : CMProgram) (j : ℕ) (c : (ℕ × ℕ) × Char
 /-- The playfield readback equals the last-cell lookup over the flattened
     cells. -/
 theorem playfieldOf_get_eq_lastCellAt (prog : CMProgram) (x y : ℕ) :
-    (playfieldOf prog).get x y
-      = lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' ' (playfieldCells prog) x y := by
-  rw [show playfieldOf prog
-      = (playfieldCells prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
+    (playfieldOf push prog).get x y
+      = lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' '
+          (playfieldCells push prog) x y := by
+  rw [show playfieldOf push prog
+      = (playfieldCells push prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
           (Grid.space (playfieldWidth prog) (playfieldHeight prog)) by
         unfold playfieldOf
         exact foldl_bind_put prog (Grid.space (playfieldWidth prog) (playfieldHeight prog))]
@@ -319,7 +323,7 @@ theorem lastCellAt_skip_boot_col (prog : CMProgram) (cells : List ((ℕ × ℕ) 
     (x y : ℕ) (hy : y < playfieldHeight prog) (hxw : x < playfieldWidth prog)
     (hb : y = 0 → 2 ≤ x) :
     lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' '
-        (bootCells prog ++ cells) x y
+        (bootCells push prog ++ cells) x y
       = lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' ' cells x y := by
   rw [lastCellAt_append]
   congr 1
@@ -328,12 +332,12 @@ theorem lastCellAt_skip_boot_col (prog : CMProgram) (cells : List ((ℕ × ℕ) 
     subst hy0
     have hx2 := hb rfl
     have he0 : entryColumn prog 0 = 1 := rfl
-    refine lastCellAt_skip_col _ _ ' ' (bootCells prog) x 0 hxw ?_ ?_ <;>
+    refine lastCellAt_skip_col _ _ ' ' (bootCells push prog) x 0 hxw ?_ ?_ <;>
       intro c hc <;>
       unfold bootCells at hc <;>
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hc <;>
       rcases hc with h | h <;> rw [h] <;> simp only [he0] <;> omega
-  · exact lastCellAt_skip_row _ _ ' ' (bootCells prog) x y hy
+  · exact lastCellAt_skip_row _ _ ' ' (bootCells push prog) x y hy
       (fun c hc => by rw [bootCells_row prog c hc]; omega)
       (fun c hc => by rw [bootCells_row prog c hc]; exact fun h => hy0 h.symm)
 
@@ -342,11 +346,11 @@ theorem lastCellAt_skip_boot_col (prog : CMProgram) (cells : List ((ℕ × ℕ) 
 theorem lastCellAt_skip_boot (prog : CMProgram) (cells : List ((ℕ × ℕ) × Char))
     (x y : ℕ) (hy : y < playfieldHeight prog) (hy0 : y ≠ 0) :
     lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' '
-        (bootCells prog ++ cells) x y
+        (bootCells push prog ++ cells) x y
       = lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' ' cells x y := by
   rw [lastCellAt_append]
   congr 1
-  exact lastCellAt_skip_row _ _ ' ' (bootCells prog) x y hy
+  exact lastCellAt_skip_row _ _ ' ' (bootCells push prog) x y hy
     (fun c hc => by rw [bootCells_row prog c hc]; omega)
     (fun c hc => by rw [bootCells_row prog c hc]; exact fun h => hy0 h.symm)
 
@@ -623,7 +627,7 @@ theorem lastCellAt_block_i (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
 theorem playfield_block_get (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
     (dx dy : ℕ) (hdx : dx ≤ blockWidth (prog.getD i .halt))
     (hdy : dy < blockHeight (prog.getD i .halt)) :
-    (playfieldOf prog).get (entryColumn prog i + dx) (blockRow prog i + dy)
+    (playfieldOf push prog).get (entryColumn prog i + dx) (blockRow prog i + dy)
       = blockBodyAt (prog.getD i .halt) dx dy := by
   let pw := playfieldWidth prog
   let ph := playfieldHeight prog

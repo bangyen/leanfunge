@@ -68,6 +68,8 @@ namespace LeanFunge
 
 namespace Completeness
 
+variable {push : Char}
+
 /-- The column width of an instruction's block: `inc` occupies three columns
     (data plus the fall-through `v`), `decz` five (data, the branch, and the
     decrement jog), and `jump`/`halt` two. -/
@@ -236,18 +238,20 @@ def blockCellList (prog : CMProgram) (i : ℕ) : List ((ℕ × ℕ) × Char) :=
   | .jump k => [((D, y), '>'), ((D + 1, y), '^')] ++ corridorCells prog i k
   | .halt => [((D, y), '>'), ((D + 1, y), '@')]
 
-/-- The boot prelude: push `1` (the encoding of the all-zero counters) and
-    turn down into block 0's entry column. -/
-def bootCells (prog : CMProgram) : List ((ℕ × ℕ) × Char) :=
-  [((0, 0), '1'), ((entryColumn prog 0, 0), 'v')]
+/-- The boot prelude: a cell that pushes the encoded start state, and a turn
+    down into block 0's entry column. The first cell is `1` to start with both
+    counters at zero, or `&` to read the start state from the input. -/
+def bootCells (push : Char) (prog : CMProgram) : List ((ℕ × ℕ) × Char) :=
+  [((0, 0), push), ((entryColumn prog 0, 0), 'v')]
 
 /-- Generate the playfield of a program: place every block's cells over the
     all-space grid. -/
-def playfieldOf (prog : CMProgram) : Grid (playfieldWidth prog) (playfieldHeight prog) :=
+def playfieldOf (push : Char) (prog : CMProgram) :
+    Grid (playfieldWidth prog) (playfieldHeight prog) :=
   ((List.range prog.length).foldl
     (fun g i => (blockCellList prog i).foldl
       (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g))
-    ((bootCells prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
+    ((bootCells push prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
       (Grid.space (playfieldWidth prog) (playfieldHeight prog)))
 
 /-- A concrete program for the placement check. -/
@@ -255,19 +259,19 @@ def layoutProgram : CMProgram :=
   [.inc 1, .decz 0 3, .inc 0, .halt]
 
 /-- The generated playfield places the first entry. -/
-theorem layout_entry : (playfieldOf layoutProgram).get 1 4 = '>' := by
+theorem layout_entry : (playfieldOf '1' layoutProgram).get 1 4 = '>' := by
   decide
 
 /-- The generated playfield places the branch cell. -/
-theorem layout_decz_branch : (playfieldOf layoutProgram).get 8 6 = '|' := by
+theorem layout_decz_branch : (playfieldOf '1' layoutProgram).get 8 6 = '|' := by
   decide
 
 /-- The generated playfield places the decrement jog. -/
-theorem layout_jog : (playfieldOf layoutProgram).get 9 9 = 'v' := by
+theorem layout_jog : (playfieldOf '1' layoutProgram).get 9 9 = 'v' := by
   decide
 
 /-- The generated playfield places the halt. -/
-theorem layout_halt : (playfieldOf layoutProgram).get 13 13 = '@' := by
+theorem layout_halt : (playfieldOf '1' layoutProgram).get 13 13 = '@' := by
   decide
 
 end Completeness

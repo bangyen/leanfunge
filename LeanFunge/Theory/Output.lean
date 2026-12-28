@@ -24,6 +24,7 @@ integer, closing the gap left by the non-reducible `toString` encoding.
   digit characters.
 * `parseInt_formatNat`: Parsing core's decimal encoding of a natural number
   consumes everything and reconstructs the number.
+* `parseInt_toString`: The same for `toString`.
 * `parseInt_neg_of_digits`: Parsing a minus sign followed by an all-digit
   stream reconstructs the negated value.
 * `parseInt_neg_natDigits`: Parsing a minus sign followed by the digits of a
@@ -117,6 +118,11 @@ theorem toDigits_natDigits (n : Nat) :
 theorem parseInt_formatNat (n : Nat) : parseInt (Nat.toDigits 10 n) = ([], (n : Int)) := by
   rw [toDigits_natDigits n]
   exact parseInt_natDigits n
+
+/-- Parsing `toString n` consumes everything and reconstructs `n`. -/
+theorem parseInt_toString (n : Nat) : parseInt (toString n).toList = ([], (n : Int)) := by
+  rw [← parseInt_formatNat n]
+  exact congrArg parseInt (String.toList_ofList)
 
 /-- Parsing a minus sign followed by an all-digit stream reconstructs the
     negated value. -/

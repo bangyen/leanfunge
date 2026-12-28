@@ -22,6 +22,7 @@ import LeanFunge.Theory.Completeness.PrimrecLayout
 import LeanFunge.Theory.Completeness.Routing
 import LeanFunge.Theory.Completeness.TwoCounter
 import LeanFunge.Theory.Completeness.Undecidable
+import LeanFunge.Theory.Completeness.Universal
 
 /-!
 # Turing Completeness Aggregator

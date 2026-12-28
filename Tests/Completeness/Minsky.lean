@@ -3,7 +3,7 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.Undecidable
+import LeanFunge.Theory.Completeness.Universal
 
 /-!
 # Universality and Undecidability Tests
@@ -53,5 +53,31 @@ example {α : Type} [Primcodable α] {P : α → Prop} (hP : REPred P) :
 
 example : befungeHalts (1, 1, ["@".toList]) :=
   ⟨1, by decide⟩
+
+/-- The universal program, with its definitions unfolded: a single playfield, and
+    a number given as decimal input. -/
+example : ∃ (w h : ℕ) (rows : List (List Char)), ¬ ComputablePred fun n : ℕ =>
+    ∃ k, run k { State.init (Grid.ofRows w h rows) with input := (toString n).toList } = none :=
+  let ⟨p, hp⟩ := exists_undecidable_program
+  ⟨p.1, p.2.1, p.2.2, hp⟩
+
+/-- A machine that halts exactly when its first counter is zero, compiled to read
+    the counter from the input: `1 = 2 ^ 0` halts and `8 = 2 ^ 3` does not. -/
+example : befungeHaltsOn (compileInput [.decz 0 2, .jump 1, .halt]) (2 ^ 0) :=
+  (compileInput_halts_iff _ 0).mpr ⟨2, by decide⟩
+
+example : ¬ befungeHaltsOn (compileInput [.decz 0 2, .jump 1, .halt]) (2 ^ 3) := by
+  rw [compileInput_halts_iff]
+  have hloop : ∀ n, CMInstr.run [.decz 0 2, .jump 1, .halt] n (cm 1 2 0) = some (cm 1 2 0) := by
+    intro n
+    induction n with
+    | zero => rfl
+    | succ n ih => rw [CMInstr.run_succ, ih]; rfl
+  have hstep : CMInstr.Reaches [.decz 0 2, .jump 1, .halt] (CMInstr.startCM 3 0) (cm 1 2 0) :=
+    ⟨1, by decide⟩
+  rw [hstep.halts_iff]
+  rintro ⟨n, hn⟩
+  rw [hloop n] at hn
+  cases hn
 
 end LeanFunge.Tests

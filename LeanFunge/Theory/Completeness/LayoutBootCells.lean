@@ -32,6 +32,8 @@ namespace LeanFunge
 
 namespace Completeness
 
+variable {push : Char}
+
 /-- Any block cell that lands on the boot turn's position is itself a `v`. The
     only cell a block places in block zero's entry column on row zero is a
     corridor drop, whose character is `v`. -/
@@ -113,7 +115,7 @@ theorem blockCells_v_at_boot (prog : CMProgram) (c : (ℕ × ℕ) × Char)
     corridor drop that lands there is also a `v`, so the reading holds whichever
     write wins. -/
 theorem playfield_boot_turn (prog : CMProgram) (hne : prog ≠ []) :
-    (playfieldOf prog).get (entryColumn prog 0) 0 = 'v' := by
+    (playfieldOf push prog).get (entryColumn prog 0) 0 = 'v' := by
   have hjpos : 0 < prog.length := List.length_pos_of_ne_nil hne
   have he0 : entryColumn prog 0 = 1 := rfl
   have h1w : 1 < playfieldWidth prog := by
@@ -128,7 +130,7 @@ theorem playfield_boot_turn (prog : CMProgram) (hne : prog ≠ []) :
   unfold playfieldCells
   rw [lastCellAt_append]
   have hboot : lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' '
-      (bootCells prog) 1 0 = 'v' := by
+      (bootCells push prog) 1 0 = 'v' := by
     unfold bootCells lastCellAt
     simp only [Nat.zero_mod, ↓Char.isValue, he0, List.foldl_cons,
       Nat.zero_eq_one_mod_iff, and_true, and_self, ↓reduceIte, List.foldl_nil]
@@ -144,7 +146,7 @@ theorem playfield_drop_get (prog : CMProgram) (x y : ℕ) (hy : y < prog.length)
       (prog.getD y .halt = .decz c k ∨ prog.getD y .halt = .jump k) → k < prog.length)
     (hx : x < playfieldWidth prog) (hdrop : corridorRowAt prog x y = 'v')
     (hne : prog ≠ []) :
-    (playfieldOf prog).get x y = 'v' := by
+    (playfieldOf push prog).get x y = 'v' := by
   by_cases hrow : y = 0 ∧ x < 2
   · obtain ⟨hy0, hx2⟩ := hrow
     subst hy0

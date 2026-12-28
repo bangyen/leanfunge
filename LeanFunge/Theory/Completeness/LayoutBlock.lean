@@ -57,6 +57,8 @@ namespace LeanFunge
 
 namespace Completeness
 
+variable {push : Char}
+
 /-- The integer that an `inc`/`decz` block pushes or tests with: `2` for
     counter 1, `3` for counter 2. -/
 def counterVal (c : Fin 2) : Int := if c = 0 then 2 else 3
@@ -81,7 +83,7 @@ theorem incBlock_run (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
     (hinc : prog.getD i .halt = .inc c)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
     (hsm : s.stringMode = false) (hpc : s.pc = (entryColumn prog i, blockRow prog i))
-    (hstack : s.stack = [n]) (hgrid : s.grid = playfieldOf prog) :
+    (hstack : s.stack = [n]) (hgrid : s.grid = playfieldOf push prog) :
     run 4 s = some { s with
       stack := [n * counterVal c],
       pc := (entryColumn prog (i + 1), blockRow prog i + 1),
@@ -100,25 +102,28 @@ theorem incBlock_run (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
   simp only [blockHeight] at hH
   have hc0 : s.grid.get (entryColumn prog i) (blockRow prog i) = '>' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 0 0 (by exact Nat.zero_le _)
+    have hpb := playfield_block_get (push := push) prog i hi1 0 0 (by exact Nat.zero_le _)
       (by exact blockHeight_pos _)
     rw [hinc] at hpb
     exact hpb
   have hc1 : s.grid.get (entryColumn prog i + 1) (blockRow prog i) = counterDigit c := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 1 0 (by rw [hinc]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 1 0
+        (by rw [hinc]; norm_num [blockWidth])
       (by exact blockHeight_pos _)
     rw [hinc] at hpb
     exact hpb
   have hc2 : s.grid.get (entryColumn prog i + 2) (blockRow prog i) = '*' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 2 0 (by rw [hinc]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 2 0
+        (by rw [hinc]; norm_num [blockWidth])
       (by exact blockHeight_pos _)
     rw [hinc] at hpb
     exact hpb
   have hc3 : s.grid.get (entryColumn prog i + 3) (blockRow prog i) = 'v' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 3 0 (by rw [hinc]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 3 0
+        (by rw [hinc]; norm_num [blockWidth])
       (by exact blockHeight_pos _)
     rw [hinc] at hpb
     exact hpb
@@ -227,7 +232,7 @@ theorem deczBlock_prefix (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length
     (hdecz : prog.getD i .halt = .decz c k)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
     (hsm : s.stringMode = false) (hpc : s.pc = (entryColumn prog i, blockRow prog i))
-    (hstack : s.stack = [n]) (hgrid : s.grid = playfieldOf prog) :
+    (hstack : s.stack = [n]) (hgrid : s.grid = playfieldOf push prog) :
     run 4 s = some { s with
       dir := .right,
       stack := [n % counterVal c, n],
@@ -246,25 +251,28 @@ theorem deczBlock_prefix (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length
   simp only [blockHeight] at hH
   have hc0 : s.grid.get (entryColumn prog i) (blockRow prog i) = '>' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 0 0 (by exact Nat.zero_le _)
+    have hpb := playfield_block_get (push := push) prog i hi1 0 0 (by exact Nat.zero_le _)
       (by exact blockHeight_pos _)
     rw [hdecz] at hpb
     exact hpb
   have hc1 : s.grid.get (entryColumn prog i + 1) (blockRow prog i) = ':' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 1 0 (by rw [hdecz]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 1 0
+        (by rw [hdecz]; norm_num [blockWidth])
       (by exact blockHeight_pos _)
     rw [hdecz] at hpb
     exact hpb
   have hc2 : s.grid.get (entryColumn prog i + 2) (blockRow prog i) = counterDigit c := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 2 0 (by rw [hdecz]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 2 0
+        (by rw [hdecz]; norm_num [blockWidth])
       (by exact blockHeight_pos _)
     rw [hdecz] at hpb
     exact hpb
   have hc3 : s.grid.get (entryColumn prog i + 3) (blockRow prog i) = '%' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 3 0 (by rw [hdecz]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 3 0
+        (by rw [hdecz]; norm_num [blockWidth])
       (by exact blockHeight_pos _)
     rw [hdecz] at hpb
     exact hpb
@@ -379,7 +387,7 @@ theorem jumpBlock_run (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
     (hjump : prog.getD i .halt = .jump k)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
     (hsm : s.stringMode = false) (hpc : s.pc = (entryColumn prog i, blockRow prog i))
-    (hgrid : s.grid = playfieldOf prog) :
+    (hgrid : s.grid = playfieldOf push prog) :
     run 2 s = some { s with pc := (entryColumn prog i + 1, blockRow prog i - 1), dir := .up } := by
   have hW : entryColumn prog i + blockWidth (prog.getD i .halt) < playfieldWidth prog := by
     rw [playfieldWidth]
@@ -398,13 +406,14 @@ theorem jumpBlock_run (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
     omega
   have hc0 : s.grid.get (entryColumn prog i) (blockRow prog i) = '>' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 0 0 (by exact Nat.zero_le _)
+    have hpb := playfield_block_get (push := push) prog i hi1 0 0 (by exact Nat.zero_le _)
       (by exact blockHeight_pos _)
     rw [hjump] at hpb
     exact hpb
   have hc1 : s.grid.get (entryColumn prog i + 1) (blockRow prog i) = '^' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 1 0 (by rw [hjump]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 1 0
+        (by rw [hjump]; norm_num [blockWidth])
       (by exact blockHeight_pos _)
     rw [hjump] at hpb
     exact hpb
@@ -442,7 +451,7 @@ theorem haltBlock_run (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
     (hhalt : prog.getD i .halt = .halt)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
     (hsm : s.stringMode = false) (hpc : s.pc = (entryColumn prog i, blockRow prog i))
-    (hgrid : s.grid = playfieldOf prog) :
+    (hgrid : s.grid = playfieldOf push prog) :
     run 2 s = none := by
   have hW : entryColumn prog i + blockWidth (prog.getD i .halt) < playfieldWidth prog := by
     rw [playfieldWidth]
@@ -458,13 +467,14 @@ theorem haltBlock_run (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
   simp only [blockHeight] at hH
   have hc0 : s.grid.get (entryColumn prog i) (blockRow prog i) = '>' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 0 0 (by exact Nat.zero_le _)
+    have hpb := playfield_block_get (push := push) prog i hi1 0 0 (by exact Nat.zero_le _)
       (by exact blockHeight_pos _)
     rw [hhalt] at hpb
     exact hpb
   have hc1 : s.grid.get (entryColumn prog i + 1) (blockRow prog i) = '@' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 1 0 (by rw [hhalt]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 1 0
+        (by rw [hhalt]; norm_num [blockWidth])
       (by exact blockHeight_pos _)
     rw [hhalt] at hpb
     exact hpb
@@ -500,7 +510,7 @@ theorem deczBlock_decrement (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.len
     (s : State (playfieldWidth prog) (playfieldHeight prog))
     (hsm : s.stringMode = false) (hpc : s.pc = (entryColumn prog i + 4, blockRow prog i))
     (hstack : s.stack = [n % counterVal c, n])
-    (hgrid : s.grid = playfieldOf prog) (hz : n % counterVal c = 0) :
+    (hgrid : s.grid = playfieldOf push prog) (hz : n % counterVal c = 0) :
     run 5 s = some { s with
       stack := [n / counterVal c],
       pc := (entryColumn prog i + 5, blockRow prog i + 4),
@@ -522,31 +532,36 @@ theorem deczBlock_decrement (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.len
     omega
   have hc0 : s.grid.get (entryColumn prog i + 4) (blockRow prog i) = '|' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 4 0 (by rw [hdecz]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 4 0
+        (by rw [hdecz]; norm_num [blockWidth])
       (by exact blockHeight_pos _)
     rw [hdecz] at hpb
     exact hpb
   have hc1 : s.grid.get (entryColumn prog i + 4) (blockRow prog i + 1) = counterDigit c := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 4 1 (by rw [hdecz]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 4 1
+        (by rw [hdecz]; norm_num [blockWidth])
       (by rw [hdecz]; norm_num [blockHeight])
     rw [hdecz] at hpb
     exact hpb
   have hc2 : s.grid.get (entryColumn prog i + 4) (blockRow prog i + 2) = '/' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 4 2 (by rw [hdecz]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 4 2
+        (by rw [hdecz]; norm_num [blockWidth])
       (by rw [hdecz]; norm_num [blockHeight])
     rw [hdecz] at hpb
     exact hpb
   have hc3 : s.grid.get (entryColumn prog i + 4) (blockRow prog i + 3) = '>' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 4 3 (by rw [hdecz]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 4 3
+        (by rw [hdecz]; norm_num [blockWidth])
       (by rw [hdecz]; norm_num [blockHeight])
     rw [hdecz] at hpb
     exact hpb
   have hc4 : s.grid.get (entryColumn prog i + 5) (blockRow prog i + 3) = 'v' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 5 3 (by rw [hdecz]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 5 3
+        (by rw [hdecz]; norm_num [blockWidth])
       (by rw [hdecz]; norm_num [blockHeight])
     rw [hdecz] at hpb
     exact hpb
@@ -689,7 +704,7 @@ theorem deczBlock_jump (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
     (hsm : s.stringMode = false) (hpc : s.pc = (entryColumn prog i + 4, blockRow prog i))
     (hstack : s.stack = [n % counterVal c, n])
-    (hgrid : s.grid = playfieldOf prog) (hnz : n % counterVal c ≠ 0) :
+    (hgrid : s.grid = playfieldOf push prog) (hnz : n % counterVal c ≠ 0) :
     run 1 s = some { s with
       stack := [n],
       pc := (entryColumn prog i + 4, blockRow prog i - 1),
@@ -711,7 +726,8 @@ theorem deczBlock_jump (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
     omega
   have hc0 : s.grid.get (entryColumn prog i + 4) (blockRow prog i) = '|' := by
     rw [hgrid]
-    have hpb := playfield_block_get prog i hi1 4 0 (by rw [hdecz]; norm_num [blockWidth])
+    have hpb := playfield_block_get (push := push) prog i hi1 4 0
+        (by rw [hdecz]; norm_num [blockWidth])
       (by exact blockHeight_pos _)
     rw [hdecz] at hpb
     exact hpb

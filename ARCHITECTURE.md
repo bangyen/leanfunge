@@ -282,8 +282,10 @@ project convention that `Core` files contain only definitions.
   `LoopCompile.lean` compiles loop programs to two counters by keeping the
   registers as exponents of primes, and `Minsky.lean` searches for a halting
   time with one such machine, giving `twoCounter_halting_hard`. Together they
-  prove `befunge_halting_hard` and `befunge_undecidable` with nothing assumed —
-  see `UNDECIDABILITY.md`.
+  prove `befunge_halting_hard` and `befunge_undecidable` with nothing assumed.
+  `Universal.lean` puts `&` in the boot cell instead of `1`, and gets a single
+  playfield whose halting on its input is undecidable — see
+  `UNDECIDABILITY.md`.
 
 ## Verified Example Programs
 

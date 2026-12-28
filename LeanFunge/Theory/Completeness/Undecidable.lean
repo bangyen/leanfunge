@@ -52,7 +52,7 @@ open Grid
 def compile (prog : CMProgram) : ℕ × ℕ × List (List Char) :=
   (playfieldWidth (normalize prog),
     playfieldHeight (normalize prog),
-    playfieldRowsOf (normalize prog))
+    playfieldRowsOf '1' (normalize prog))
 
 /-- Halting of the compiled text is halting of the machine. -/
 theorem compile_halts_iff (prog : CMProgram) :
@@ -65,7 +65,7 @@ theorem compile_halts_iff (prog : CMProgram) :
       (by simp only [ne_eq, List.cons_ne_self, not_false_eq_true])
   have hwp : wellPlaced (normalize prog) := wellPlaced_normalize prog
   change halts (State.init (Grid.ofRows (playfieldWidth (normalize prog))
-    (playfieldHeight (normalize prog)) (playfieldRowsOf (normalize prog)))) ↔ _
+    (playfieldHeight (normalize prog)) (playfieldRowsOf '1' (normalize prog)))) ↔ _
   rw [ofRows_playfieldRowsOf (normalize prog) hne]
   exact (boot_halts_iff (normalize prog) hne hwp).trans
     (normalize_halts_iff prog (CMInstr.startCM 0 0))

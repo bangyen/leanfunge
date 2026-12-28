@@ -168,13 +168,14 @@ grid. The construction sidesteps both by design:
 | `LayoutSimulation` | encoding, `wellFormed`, `wellPlaced`, `playfieldStart`, `sim_step`, `sim_run`, `simulation_map`, `simulation_halts` |
 | `LayoutSimulationNormalize` | normalization and `universal_simulation` |
 | `LayoutRows` | the playfield as text, and the `ofRows` bridge |
-| `LayoutBoot` | the boot prelude, `boot_run`, `boot_halts_iff` |
+| `LayoutBoot` | the boot prelude, `boot_run`, `boot_halts_iff`, `boot_input_halts_iff` |
 | `Encodable` | `Primcodable` instances for the machine and `Char` |
 | `PrimrecLayout` | the compiler is primitive recursive |
 | `LoopProgram` | loop programs for primitive recursive functions |
 | `LoopCompile` | loop programs compiled to two counters |
 | `Minsky` | two-counter machines are universal |
 | `Undecidable` | the reduction from two-counter halting |
+| `Universal` | one program with undecidable halting |
 
 `Tests/Completeness/LayoutCorridorRoute.lean` and
 `Tests/Completeness/LayoutSimulation.lean` pin the construction down with
@@ -192,8 +193,8 @@ What is *not* claimed:
   output.** The results are about halting: `universal_simulation` turns every
   two-counter machine into a playfield that halts exactly when it does, and
   `twoCounter_halting_hard` turns every recursively enumerable predicate into
-  the halting of a two-counter machine. Inputs are built into the program
-  rather than read with `&`.
+  the halting of a two-counter machine. `exists_befunge_program` does read its
+  input with `&`, but reports only by halting, and it prints nothing.
 
 Two-counter universality used to be assumed. It is now proved, so
 `befunge_undecidable` and `befunge_halting_hard` hold with no hypotheses. See

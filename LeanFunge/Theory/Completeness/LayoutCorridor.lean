@@ -86,6 +86,8 @@ namespace LeanFunge
 
 namespace Completeness
 
+variable {push : Char}
+
 /-- `(b + k * (n - 1)) % n = b - k`: stepping `k` cells upward (adding `n - 1`
     each time) lands at `b - k` when the result stays above zero. -/
 theorem mod_step_up (b k n : ℕ) (hk : k ≤ b) (hb : b - k < n) :
@@ -209,8 +211,9 @@ theorem corridorAlong_cell (prog : CMProgram) (i k : ℕ) (c : Fin 2) (x : ℕ)
     (hget : prog.getD i .halt = .decz c k ∨ prog.getD i .halt = .jump k)
     (hxC : x ≠ branchColumn prog i) (hxK : x ≠ entryColumn prog k)
     (hx : x < playfieldWidth prog) (hb : i = 0 → 2 ≤ x) :
-    (playfieldOf prog).get x i = ' ' := by
-  have hcell := playfield_header_get prog x i hi (fun c' k' hk => hwell i hi c' k' hk) hx hb
+    (playfieldOf push prog).get x i = ' ' := by
+  have hcell := playfield_header_get (push := push) prog x i hi
+      (fun c' k' hk => hwell i hi c' k' hk) hx hb
   rw [hcell]
   rcases hget with hget | hget
   · have hC' : branchColumn prog i = entryColumn prog i + 4 := by
@@ -237,8 +240,8 @@ theorem corridorAlong_cell (prog : CMProgram) (i k : ℕ) (c : Fin 2) (x : ℕ)
 theorem corridorDown_cell (prog : CMProgram) (k : ℕ)
     (hk : k < prog.length) (hwell : wellFormed prog) (r : ℕ)
     (hr : r < blockRow prog k) :
-    (playfieldOf prog).get (entryColumn prog k) r = ' '
-      ∨ (playfieldOf prog).get (entryColumn prog k) r = 'v' := by
+    (playfieldOf push prog).get (entryColumn prog k) r = ' '
+      ∨ (playfieldOf push prog).get (entryColumn prog k) r = 'v' := by
   have hDK : entryColumn prog k < playfieldWidth prog := by
     rw [playfieldWidth]
     exact entryColumn_strict_mono prog hk
@@ -252,7 +255,7 @@ theorem corridorDown_cell (prog : CMProgram) (k : ℕ)
       exact absurd hk (by simp only [List.length_nil, lt_self_iff_false,
           not_false_eq_true])))
   by_cases hhead : r < prog.length
-  · have hcell := playfield_header_get prog (entryColumn prog k) r (by omega)
+  · have hcell := playfield_header_get (push := push) prog (entryColumn prog k) r (by omega)
       (fun c k' hk' => hwell r (by omega) c k' hk') hDK (by
         intro hr0
         have hk0 : k ≠ 0 := by
@@ -348,7 +351,7 @@ theorem corridorDown_cell (prog : CMProgram) (k : ℕ)
     have hx : entryColumn prog j + dx < playfieldWidth prog := by
       dsimp only [dx]
       omega
-    have hcell := playfield_row_at prog j (by omega) dx dy (by exact hdy) hx
+    have hcell := playfield_row_at (push := push) prog j (by omega) dx dy (by exact hdy) hx
     have hc1 : entryColumn prog j + dx = entryColumn prog k := by
       dsimp only [dx]
       omega
@@ -439,7 +442,7 @@ theorem corridorRunRight (prog : CMProgram)
     (hget : prog.getD i .halt = .decz c k ∨ prog.getD i .halt = .jump k)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
     (hsm : s.stringMode = false) (hpc : s.pc = (branchColumn prog i, blockRow prog i - 1))
-    (hdir : s.dir = .up) (hgrid : s.grid = playfieldOf prog)
+    (hdir : s.dir = .up) (hgrid : s.grid = playfieldOf push prog)
     (hge : entryColumn prog k ≥ branchColumn prog i) :
     run ((blockRow prog i - i) + (entryColumn prog k - branchColumn prog i)
         + (blockRow prog k - i - 1)) s =
@@ -480,15 +483,16 @@ theorem corridorRunRight (prog : CMProgram)
     have hwi : 1 ≤ blockWidth (prog.getD i .halt) := blockWidth_pos _
     rw [hC]
     omega
-  have hturnCell : (playfieldOf prog).get C i = Direction.char Direction.right := by
-    have hcell := playfield_header_get prog C i hi (fun c' k' hk' => hwell i hi c' k' hk')
+  have hturnCell : (playfieldOf push prog).get C i = Direction.char Direction.right := by
+    have hcell := playfield_header_get (push := push) prog C i hi
+        (fun c' k' hk' => hwell i hi c' k' hk')
       (by exact hCW) (fun _ => branchColumn_two prog i)
     rw [hcell]
     change corridorRowAt prog (branchColumn prog i) i = Direction.char Direction.right
     rw [corridor_turn prog i k c hget]
     have hge' : entryColumn prog k ≥ branchColumn prog i := hge
     simp only [Direction.char, hge', ↓reduceIte, ↓Char.isValue]
-  have hdropCell : (playfieldOf prog).get Dk i = 'v' := by
+  have hdropCell : (playfieldOf push prog).get Dk i = 'v' := by
     refine playfield_drop_get prog Dk i hi (fun c' k' hk' => hwell i hi c' k' hk')
       (by exact hDK) ?_ (by
         intro hnil
@@ -638,7 +642,7 @@ theorem corridorRunLeft (prog : CMProgram)
     (hget : prog.getD i .halt = .decz c k ∨ prog.getD i .halt = .jump k)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
     (hsm : s.stringMode = false) (hpc : s.pc = (branchColumn prog i, blockRow prog i - 1))
-    (hdir : s.dir = .up) (hgrid : s.grid = playfieldOf prog)
+    (hdir : s.dir = .up) (hgrid : s.grid = playfieldOf push prog)
     (hge : ¬(entryColumn prog k ≥ branchColumn prog i)) :
     run ((blockRow prog i - i) + (branchColumn prog i - entryColumn prog k)
         + (blockRow prog k - i - 1)) s =
@@ -678,15 +682,16 @@ theorem corridorRunLeft (prog : CMProgram)
     have hwi : 1 ≤ blockWidth (prog.getD i .halt) := blockWidth_pos _
     rw [hC]
     omega
-  have hturnCell : (playfieldOf prog).get C i = Direction.char Direction.left := by
-    have hcell := playfield_header_get prog C i hi (fun c' k' hk' => hwell i hi c' k' hk')
+  have hturnCell : (playfieldOf push prog).get C i = Direction.char Direction.left := by
+    have hcell := playfield_header_get (push := push) prog C i hi
+        (fun c' k' hk' => hwell i hi c' k' hk')
       (by exact hCW) (fun _ => branchColumn_two prog i)
     rw [hcell]
     change corridorRowAt prog (branchColumn prog i) i = Direction.char Direction.left
     rw [corridor_turn prog i k c hget]
     have hge' : ¬(entryColumn prog k ≥ branchColumn prog i) := hge
     simp only [Direction.char, hge', ↓reduceIte, ↓Char.isValue]
-  have hdropCell : (playfieldOf prog).get Dk i = 'v' := by
+  have hdropCell : (playfieldOf push prog).get Dk i = 'v' := by
     refine playfield_drop_get prog Dk i hi (fun c' k' hk' => hwell i hi c' k' hk')
       (by exact hDK) ?_ (by
         intro hnil
@@ -840,7 +845,7 @@ theorem corridor_run (prog : CMProgram) (i k : ℕ) (c : Fin 2)
     (hget : prog.getD i .halt = .decz c k ∨ prog.getD i .halt = .jump k)
     (s : State (playfieldWidth prog) (playfieldHeight prog))
     (hsm : s.stringMode = false) (hpc : s.pc = (branchColumn prog i, blockRow prog i - 1))
-    (hdir : s.dir = .up) (hgrid : s.grid = playfieldOf prog) :
+    (hdir : s.dir = .up) (hgrid : s.grid = playfieldOf push prog) :
     run ((blockRow prog i - i)
         + (if entryColumn prog k ≥ branchColumn prog i then entryColumn prog k - branchColumn prog i
            else branchColumn prog i - entryColumn prog k)

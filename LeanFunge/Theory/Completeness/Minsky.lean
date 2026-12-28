@@ -7,6 +7,7 @@ import LeanFunge.Theory.Completeness.Encodable
 import LeanFunge.Theory.Completeness.LoopCompile
 import Mathlib.Computability.Halting
 import Mathlib.Computability.Reduce
+import Mathlib.Data.Nat.Prime.Nth
 
 /-!
 # Two-Counter Machines Are Universal
@@ -35,12 +36,16 @@ recursive whatever the compiler does.
 * `halts_iff`: A state halts if and only if one it leads to does.
 * `not_halts_of_reachesPos`: A run that keeps going never halts.
 * `eval_searchBody`: What one round does.
+* `primrec_pow`: Raising a fixed number to a power is primitive recursive.
 * `primrec_searchMachine`: Building the machine is primitive recursive.
 * `searchMachine_placed`: The parts of the machine sit where they should.
+* `encodeStore_searchStore`: The encoded registers for round `0`.
+* `searchCode_halts_iff`: The search halts exactly when there is a zero.
 * `searchMachine_load`: The loader sets up the registers.
-* `searchMachine_halts_iff`: The machine halts exactly when there is a zero.
+* `exists_searchProgram`: Every partial recursive function has a search.
 * `exists_twoCounter`: A two-counter machine halts exactly where a given partial
   recursive function is defined.
+* `exists_fixed_twoCounter`: The same with one machine and the input in a counter.
 * `twoCounter_halting_hard`: Every recursively enumerable predicate reduces to
   two-counter halting.
 * `twoCounter_undecidable`: Two-counter halting is undecidable.
@@ -142,15 +147,18 @@ theorem eval_searchBody {p : LoopProg} {e : ℕ → ℕ → ℕ}
     grind
   exact .seq (eval_clear _ _) (.seq ((LoopProg.Eval.inc _ _).cast hstart) (hp _ _))
 
+/-- Raising a fixed number to a power is primitive recursive. -/
+theorem primrec_pow (b : ℕ) : Primrec fun n : ℕ => b ^ n :=
+  (Primrec.nat_rec₁ 1 (Primrec.nat_mul.comp .snd (.const b)).to₂).of_eq fun n => by
+    induction n with
+    | zero => rfl
+    | succ n ih => exact (congrArg (· * b) ih).trans (Nat.pow_succ ..).symm
+
 /-- Building the machine from the input is primitive recursive. -/
 theorem primrec_searchMachine (p : LoopProg) : Primrec (searchMachine p) := by
-  have hpow : Primrec fun n : ℕ => regPrime 1 ^ n :=
-    (Primrec.nat_rec₁ 1 (Primrec.nat_mul.comp .snd (.const (regPrime 1))).to₂).of_eq fun n => by
-      induction n with
-      | zero => rfl
-      | succ n ih => exact (congrArg (· * regPrime 1) ih).trans (Nat.pow_succ ..).symm
   have hrep : Primrec fun n : ℕ => List.replicate (regPrime 1 ^ n) (CMInstr.inc 0) :=
-    (Primrec.list_map (Primrec.list_range.comp hpow) (Primrec.const (CMInstr.inc 0)).to₂).of_eq
+    (Primrec.list_map (Primrec.list_range.comp (primrec_pow _))
+      (Primrec.const (CMInstr.inc 0)).to₂).of_eq
       fun n => by rw [List.map_const', List.length_range]
   exact Primrec.list_append.comp (.const _) (Primrec.list_append.comp hrep (.const _))
 
@@ -173,41 +181,36 @@ theorem searchMachine_placed (p : LoopProg) (n : ℕ) :
   rw [List.length_replicate] at hjump
   exact ⟨hmain.1, hcode, hhalt.1, hincs, hjump.1⟩
 
-/-- The loader sets up the registers for round `0`. -/
-theorem searchMachine_load (p : LoopProg) (n : ℕ) {R : ℕ} (hR : 2 ≤ R) :
-    Reaches (searchMachine p n) (startCM 0 0) (cm 1 (encodeStore R (searchStore 0 n)) 0) := by
-  obtain ⟨hstart, -, -, hincs, hjump⟩ := searchMachine_placed p n
+/-- The encoded registers for round `0` are a power of the prime of register `1`. -/
+theorem encodeStore_searchStore (n : ℕ) {R : ℕ} (hR : 2 ≤ R) :
+    encodeStore R (searchStore 0 n) = regPrime 1 ^ n := by
   have hstore : searchStore 0 n = update (fun _ => 0) 1 n := by
     funext j
     simp only [searchStore, update_apply]
     grind
-  have henc : encodeStore R (searchStore 0 n) = regPrime 1 ^ n := by
-    rw [hstore, encodeStore_update (by omega)]
-    exact (congrArg _ (Finset.prod_eq_one fun i _ => Nat.pow_zero _)).trans (Nat.mul_one _)
-  have hrun := (reaches_incs (regPrime 1 ^ n) (x := 0) (y := 0)).1 hincs
-  rw [Nat.zero_add] at hrun
-  rw [henc]
-  exact .head (step_jump _ _ _ hstart) (hrun.trans ⟨1, step_jump _ _ _ hjump⟩)
+  rw [hstore, encodeStore_update (by omega)]
+  exact (congrArg _ (Finset.prod_eq_one fun i _ => Nat.pow_zero _)).trans (Nat.mul_one _)
 
-/-- The machine halts exactly when the search succeeds. -/
-theorem searchMachine_halts_iff {p : LoopProg} {e : ℕ → ℕ → ℕ}
+/-- The search code, followed by a `halt`, halts exactly when the search
+    succeeds. It may sit anywhere in a program. -/
+theorem searchCode_halts_iff {p : LoopProg} {e : ℕ → ℕ → ℕ}
     (hp : ∀ k n, LoopProg.Eval p (searchStore k n) (update (searchStore k n) 2 (e k n)))
-    (n : ℕ) :
-    CMInstr.halts (searchMachine p n) (startCM 0 0) ↔ ∃ k, e k n = 0 := by
-  let R := max (searchProgram p).bound 2
+    {prog : CMProgram} {b : ℕ} (hcode : Placed prog b (loopCode (searchProgram p) b))
+    (hhalt : instrAt prog (b + loopSize (searchProgram p)) = .halt) (n : ℕ) :
+    CMInstr.halts prog (cm b (regPrime 1 ^ n) 0) ↔ ∃ k, e k n = 0 := by
+  let R := (searchProgram p).bound
   let T : ℕ → Store := fun k => update (searchStore k n) 2 (e k n)
-  let A : ℕ → CMState := fun k => cm (1 + loopSize p) (encodeStore R (T k)) 0
-  obtain ⟨-, hcode, hhalt, -, -⟩ := searchMachine_placed p n
+  let A : ℕ → CMState := fun k => cm (b + loopSize p) (encodeStore R (T k)) 0
   obtain ⟨hfirst, hloop⟩ := placed_append.mp hcode
   rw [loopCode_length] at hloop
-  have hbound : (searchProgram p).bound ≤ R := le_max_left _ _
-  have hboundp : p.bound ≤ R := (le_max_left _ _).trans hbound
-  have hboundl : (LoopProg.loop 2 (searchBody p)).bound ≤ R := (le_max_right _ _).trans hbound
+  have hboundp : p.bound ≤ R := le_max_left _ _
+  have hboundl : (LoopProg.loop 2 (searchBody p)).bound ≤ R := le_max_right _ _
   have h2 : 2 < R := (le_max_left _ _).trans hboundl
   have hboundb : (searchBody p).bound ≤ R := (le_max_right _ _).trans hboundl
-  have hbegin : Reaches (searchMachine p n) (startCM 0 0) (A 0) :=
-    (searchMachine_load p n h2.le).trans (reaches_loopCode (hp 0 n) hboundp 1 hfirst)
-  have hround : ∀ k, e k n ≠ 0 → ReachesPos (searchMachine p n) (A k) (A (k + 1)) := by
+  have hbegin : Reaches prog (cm b (encodeStore R (searchStore 0 n)) 0) (A 0) :=
+    reaches_loopCode (hp 0 n) hboundp b hfirst
+  rw [encodeStore_searchStore n h2.le] at hbegin
+  have hround : ∀ k, e k n ≠ 0 → ReachesPos prog (A k) (A (k + 1)) := by
     intro k hk
     obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hk
     exact reaches_loop_head h2 hloop ((update_self ..).trans hm) fun c hc =>
@@ -219,7 +222,7 @@ theorem searchMachine_halts_iff {p : LoopProg} {e : ℕ → ℕ → ℕ}
     exact not_halts_of_reachesPos A (fun k => hround k fun h0 => hnone ⟨k, h0⟩) h
   · intro hex
     classical
-    have hreach : ∀ k ≤ Nat.find hex, Reaches (searchMachine p n) (A 0) (A k) := by
+    have hreach : ∀ k ≤ Nat.find hex, Reaches prog (A 0) (A k) := by
       intro k
       induction k with
       | zero => exact fun _ => .refl _ _
@@ -233,20 +236,51 @@ theorem searchMachine_halts_iff {p : LoopProg} {e : ℕ → ℕ → ℕ}
     rw [Nat.add_assoc]
     exact hhalt
 
+/-- The loader sets up the registers for round `0`. -/
+theorem searchMachine_load (p : LoopProg) (n : ℕ) :
+    Reaches (searchMachine p n) (startCM 0 0) (cm 1 (regPrime 1 ^ n) 0) := by
+  obtain ⟨hstart, -, -, hincs, hjump⟩ := searchMachine_placed p n
+  have hrun := (reaches_incs (regPrime 1 ^ n) (x := 0) (y := 0)).1 hincs
+  rw [Nat.zero_add] at hrun
+  exact .head (step_jump _ _ _ hstart) (hrun.trans ⟨1, step_jump _ _ _ hjump⟩)
+
+/-- Every partial recursive function has a loop program whose search succeeds
+    exactly where the function is defined. -/
+theorem exists_searchProgram {f : ℕ →. ℕ} (hf : Nat.Partrec f) :
+    ∃ (p : LoopProg) (e : ℕ → ℕ → ℕ),
+      (∀ k n, LoopProg.Eval p (searchStore k n) (update (searchStore k n) 2 (e k n))) ∧
+      ∀ n, (f n).Dom ↔ ∃ k, e k n = 0 := by
+  obtain ⟨e, he, hdom⟩ := exists_search hf
+  obtain ⟨p, hp⟩ := computes_of_primrec' he (fun i => i) 2 (fun i => i.isLt)
+  refine ⟨p, fun k n => e (k ::ᵥ n ::ᵥ List.Vector.nil), fun k n => ?_, hdom⟩
+  exact hp (searchStore k n) fun j hj => by
+    simp only [searchStore, update_apply]
+    grind
+
 /-- For every partial recursive function there is a primitive recursive map from
     inputs to two-counter machines that halt exactly where it is defined. -/
 theorem exists_twoCounter {f : ℕ →. ℕ} (hf : Nat.Partrec f) :
     ∃ g : ℕ → CMProgram, Primrec g ∧
       ∀ n, CMInstr.halts (g n) (startCM 0 0) ↔ (f n).Dom := by
-  obtain ⟨e, he, hdom⟩ := exists_search hf
-  obtain ⟨p, hp⟩ := computes_of_primrec' he (fun i => i) 2 (fun i => i.isLt)
+  obtain ⟨p, e, hp, hdom⟩ := exists_searchProgram hf
   refine ⟨searchMachine p, primrec_searchMachine p, fun n => ?_⟩
-  rw [hdom n]
-  refine searchMachine_halts_iff (e := fun k n => e (k ::ᵥ n ::ᵥ List.Vector.nil))
-    (fun k n => ?_) n
-  exact hp (searchStore k n) fun j hj => by
-    simp only [searchStore, update_apply]
-    grind
+  obtain ⟨-, hcode, hhalt, -, -⟩ := searchMachine_placed p n
+  rw [hdom n, (searchMachine_load p n).halts_iff]
+  exact searchCode_halts_iff hp hcode hhalt n
+
+/-- For every partial recursive function there is a single two-counter machine
+    that takes the input as a power of three in its first counter, and halts
+    exactly where the function is defined. -/
+theorem exists_fixed_twoCounter {f : ℕ →. ℕ} (hf : Nat.Partrec f) :
+    ∃ prog : CMProgram, ∀ n, CMInstr.halts prog (startCM (3 ^ n) 0) ↔ (f n).Dom := by
+  obtain ⟨p, e, hp, hdom⟩ := exists_searchProgram hf
+  refine ⟨loopCode (searchProgram p) 0 ++ [.halt], fun n => ?_⟩
+  have h := placed_self [] (loopCode (searchProgram p) 0 ++ [.halt]) []
+  rw [List.append_nil] at h
+  obtain ⟨hcode, hhalt⟩ := placed_append.mp h
+  rw [loopCode_length] at hhalt
+  rw [hdom n, ← Nat.nth_prime_one_eq_three]
+  exact searchCode_halts_iff hp hcode hhalt.1 n
 
 /-! ### Consequences -/
 

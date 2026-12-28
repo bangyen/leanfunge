@@ -1,7 +1,7 @@
 # Undecidability of Befunge-93 Halting
 
-This document explains the undecidability result in
-`LeanFunge.Theory.Completeness.Undecidable`, what it assumes, and why the proof
+This document explains the undecidability results in
+`LeanFunge.Theory.Completeness.Undecidable` and `Universal`, and why the proof
 is shaped the way it is. The simulation it builds on is described in
 [`COMPLETENESS.md`](COMPLETENESS.md).
 
@@ -18,6 +18,19 @@ height, and rows of text halts. The first theorem says no algorithm decides it.
 The second says it is as hard as any recursively enumerable predicate: each one
 reduces to it by a computable map. Neither has any hypotheses beyond the ones
 shown, and the proofs use only the three standard axioms.
+
+`LeanFunge.Theory.Completeness.Universal` goes further. Undecidability does not
+depend on ranging over programs, because one program is enough:
+
+```lean
+theorem exists_universal_program :
+    ∃ p, ∀ {α} [Primcodable α] {P : α → Prop}, REPred P → P ≤₀ befungeHaltsOn p
+
+theorem exists_undecidable_program : ∃ p, ¬ ComputablePred (befungeHaltsOn p)
+```
+
+`befungeHaltsOn p n` says that `p` halts when its input is the decimal number
+`n`. See section 6.
 
 **What is covered.** The playfield size is part of the input and stack cells are
 unbounded integers. The theorem says nothing about a fixed 80×25 playfield or
@@ -133,3 +146,20 @@ them.
 `LoopCompile` keeps register `r` as the exponent of the `r`-th prime in the first
 counter. Incrementing multiplies by that prime. A loop divides by it, and if it
 does not divide, the remainder is added back and the loop ends.
+
+## 6. One universal program
+
+`exists_befunge_program` gives every partial recursive function a Befunge
+program that halts exactly where the function is defined. Applied to mathlib's
+universal function `Code.eval`, it gives a universal program.
+
+Two pieces already described are reused. The search code of section 5 works
+wherever it is placed, so the loader is dropped and the machine starts with its
+input in the first counter (`exists_fixed_twoCounter`). The first cell of the
+boot prelude is a parameter of the layout, so it can be `&` instead of `1`
+(`boot_input_halts_iff`).
+
+The input `n` is given as `2 ^ 3 ^ n`: a register is an exponent of its prime,
+and a counter is an exponent on the stack. The programs are shown to exist and
+are not printed out. They could be, but the counters would grow far too fast for
+running them to be practical.

@@ -10,6 +10,9 @@ testDriver = "Tests"
 # reductions (e.g. the 2407-step quine) do not overflow on CI runners.
 moreLeanArgs = ["-s", "65536"]
 
+# These files do not use the module system yet, and Mathlib warns about that.
+allowNonModules = true
+
 [leanOptions]
 pp.unicode.fun = true                 # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
@@ -21,7 +24,7 @@ maxRecDepth = 20000                   # kernel `decide` on deep `run n` evaluati
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.28.0"
+rev = "v4.37.1"
 
 [[lean_lib]]
 name = "LeanFunge"

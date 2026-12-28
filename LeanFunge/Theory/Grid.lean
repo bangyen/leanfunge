@@ -63,7 +63,7 @@ theorem get_put_self (g : Grid w h) (x y : ℕ) (c : Char) :
     Grid.get (Grid.put g x y c) x y = c := by
   unfold Grid.get Grid.put
   change (if (x % w) = x % w ∧ (y % h) = y % h then c else g.cells (y % h) (x % w)) = c
-  exact dif_pos ⟨rfl, rfl⟩
+  exact dite_eq_left ⟨rfl, rfl⟩
 
 /-- Writing twice is the same as writing only the last value. -/
 theorem put_put (g : Grid w h) (x y : ℕ) (c1 c2 : Char) :
@@ -74,12 +74,12 @@ theorem put_put (g : Grid w h) (x y : ℕ) (c1 c2 : Char) :
   change (if p then c2 else (if p then c1 else g.cells yy xx)) =
     (if p then c2 else g.cells yy xx)
   by_cases hc : p
-  · have h1 : (if p then c2 else (if p then c1 else g.cells yy xx)) = c2 := dif_pos hc
-    have h2 : (if p then c2 else g.cells yy xx) = c2 := dif_pos hc
+  · have h1 : (if p then c2 else (if p then c1 else g.cells yy xx)) = c2 := dite_eq_left hc
+    have h2 : (if p then c2 else g.cells yy xx) = c2 := dite_eq_left hc
     exact h1.trans h2.symm
   · have h1 : (if p then c2 else (if p then c1 else g.cells yy xx)) = g.cells yy xx :=
-      (dif_neg hc).trans (dif_neg hc)
-    have h2 : (if p then c2 else g.cells yy xx) = g.cells yy xx := dif_neg hc
+      (dite_eq_right hc).trans (dite_eq_right hc)
+    have h2 : (if p then c2 else g.cells yy xx) = g.cells yy xx := dite_eq_right hc
     exact h1.trans h2.symm
 
 /-- Writing to one cell does not disturb distinct cells. -/
@@ -98,11 +98,11 @@ theorem get_put_other (g : Grid w h) (x1 y1 x2 y2 : ℕ) (c : Char)
     have hne : ¬ q := by
       intro hAnd
       exact hy hAnd.2
-    exact dif_neg hne
+    exact dite_eq_right hne
   · have hne : ¬ q := by
       intro hAnd
       exact hx hAnd.1
-    exact dif_neg hne
+    exact dite_eq_right hne
 
 /-- The cell written by `p` holds the character `Char.ofNat (Int.toNat v)`, and
     `g` reading it back recovers the value `v` for a valid non-negative code:
@@ -119,7 +119,7 @@ theorem put_get_roundtrip {w h : ℕ} (g : Grid w h) (y x v : Int)
         (Grid.wrapCoord h y) = Char.ofNat (Int.toNat v) :=
     Grid.get_put_self g (Grid.wrapCoord w x) (Grid.wrapCoord h y) (Char.ofNat (Int.toNat v))
   rw [hcode]
-  rw [Char.toNat_ofNat (Int.toNat v), if_pos hvalid]
+  rw [Char.toNat_ofNat (Int.toNat v), ite_eq_left hvalid]
   change (Int.toNat v : Int) = v
   rw [Int.ofNat_toNat v]
   omega
@@ -133,7 +133,7 @@ theorem put_get_wrapped (g : Grid w h) (x y : ℕ) (c : Char) :
   have hy : (y % h) % h = y % h := Nat.mod_mod _ _
   rw [hx, hy]
   change (if (x % w) = x % w ∧ (y % h) = y % h then c else g.cells (y % h) (x % w)) = c
-  exact dif_pos ⟨rfl, rfl⟩
+  exact dite_eq_left ⟨rfl, rfl⟩
 
 /-- A playfield built by `ofRows` treats rows beyond the given list as spaces. -/
 theorem ofRows_cells_out_of_rows (rows : List (List Char)) (hy : rows.length ≤ y) :

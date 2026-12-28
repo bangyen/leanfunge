@@ -56,7 +56,7 @@ theorem run_stack_invariant (s : State w h) (n : ℕ) (s' : State w h)
       · rw [run, hrun] at h
         cases h
       · rw [run, hrun] at h
-        have hstep : step sₙ = some s' := by simpa only using h
+        have hstep : step sₙ = some s' := h
         have hsₙ : sₙ.stack = s.stack := by
           apply ih sₙ hrun
           intro k hk sₖ hsₖ

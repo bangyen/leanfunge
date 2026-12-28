@@ -531,7 +531,7 @@ theorem run_stringMode_parity (n : ℕ) (s : State w h) (s' : State w h)
       rcases hn : run n s with _ | sn
       · rw [run, hn] at hrun; cases hrun
       · rw [run, hn] at hrun
-        have hstep : step sn = some s' := by simpa only using hrun
+        have hstep : step sn = some s' := hrun
         have hprev := ih sn hn
         have hq := step_stringMode_xor hstep
         have hcount : quoteSteps (n + 1) s =
@@ -540,7 +540,7 @@ theorem run_stringMode_parity (n : ℕ) (s : State w h) (s' : State w h)
           rw [quoteSteps, hn]
         rw [hq, hprev, hcount]
         by_cases hc : sn.grid.get sn.pc.1 sn.pc.2 = '"'
-        · rw [if_pos hc, hc]
+        · rw [ite_eq_left hc, hc]
           have hmod : decide ((quoteSteps n s + 1) % 2 = 1)
               = !decide (quoteSteps n s % 2 = 1) := by
             by_cases hp : quoteSteps n s % 2 = 1
@@ -551,7 +551,7 @@ theorem run_stringMode_parity (n : ℕ) (s : State w h) (s' : State w h)
           simp only [beq_self_eq_true, hmod, Bool.xor_not, Bool.xor_true]
         · have hb : (sn.grid.get sn.pc.1 sn.pc.2 == '"') = false := by
             simpa only [beq_eq_false_iff_ne, ne_eq]
-          rw [if_neg hc, hb]
+          rw [ite_eq_right hc, hb]
           simp only [Bool.xor_false]
 
 /-- Starting outside string mode, string mode is off after `n` steps exactly

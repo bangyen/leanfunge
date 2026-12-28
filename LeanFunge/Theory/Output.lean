@@ -39,10 +39,10 @@ theorem natDigits_ne_empty (n : Nat) : natDigits n ≠ [] := by
   intro h
   by_cases hn : n < 10
   · unfold natDigits at h
-    rw [if_pos hn] at h
+    rw [ite_eq_left hn] at h
     exact (by simp only [ne_eq, List.cons_ne_self, not_false_eq_true] : [n] ≠ []) h
   · unfold natDigits at h
-    rw [if_neg hn] at h
+    rw [ite_eq_right hn] at h
     exact (by
       simp only [List.append_eq_nil_iff, List.cons_ne_self, and_false, not_false_eq_true] :
         ¬ natDigits (n / 10) ++ [n % 10] = []) h
@@ -59,7 +59,7 @@ theorem toDigitsCore_10_sufficient :
       Nat.toDigitsCore 10 fuel n acc = (natDigits n |>.map digitChar) ++ acc := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro fuel acc hfuel
       rcases fuel with _ | fuel'
       · exfalso
@@ -76,7 +76,7 @@ theorem toDigitsCore_10_sufficient :
           have hdigit : Nat.digitChar n = digitChar n := Nat_digitChar_lt10 n hnlt
           simp only [Nat.toDigitsCore, hz, hmod, hdigit]
           unfold natDigits
-          rw [if_pos hnlt]
+          rw [ite_eq_left hnlt]
           rfl
         · have hdiv : n / 10 < n := by
             have hnpos : 0 < n := by
@@ -98,7 +98,7 @@ theorem toDigitsCore_10_sufficient :
             conv =>
               lhs
               unfold natDigits
-              rw [if_neg hnge]
+              rw [ite_eq_right hnge]
           have hdig : Nat.digitChar (n % 10) = digitChar (n % 10) :=
             Nat_digitChar_lt10 (n % 10) (Nat.mod_lt n (by decide))
           rw [hdig, hnat]

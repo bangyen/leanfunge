@@ -177,8 +177,8 @@ def lastCellAt (w h : ℕ) (init : Char) (cells : List ((ℕ × ℕ) × Char)) (
 theorem put_get (g : Grid w h) (px py x y : ℕ) (c : Char) :
     (Grid.put g px py c).get x y = if px % w = x % w ∧ py % h = y % h then c else g.get x y := by
   by_cases h : px % w = x % w ∧ py % h = y % h
-  · rw [if_pos h, get_eq_get_mod, ← h.1, ← h.2, Grid.put_get_wrapped]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, get_eq_get_mod, ← h.1, ← h.2, Grid.put_get_wrapped]
+  · rw [ite_eq_right h]
     exact Grid.get_put_other g x y px py c (by tauto)
 
 /-- Folding the blocks one at a time, over the boot prelude, equals folding the
@@ -269,7 +269,7 @@ theorem lastCellAt_skip_row (w h : ℕ) (init : Char) (cells : List ((ℕ × ℕ
         rw [hmod] at hy'
         rw [Nat.mod_eq_of_lt hy] at hy'
         exact hdiff cell (by exact List.mem_cons_self) hy'
-      simp only [hnot, if_false]
+      simp only [hnot, ite_false]
       exact ih init (by intro c hc; exact hrow c (by exact List.mem_cons.mpr (Or.inr hc)))
                      (by intro c hc; exact hdiff c (by exact List.mem_cons.mpr (Or.inr hc)))
 
@@ -294,7 +294,7 @@ theorem lastCellAt_skip_col (w h : ℕ) (init : Char) (cells : List ((ℕ × ℕ
         have hcolc : cell.1.1 < w := hcol cell (by exact List.mem_cons_self)
         rw [Nat.mod_eq_of_lt hcolc, Nat.mod_eq_of_lt hx] at hx'
         exact hdiff cell (by exact List.mem_cons_self) hx'
-      rw [if_neg hnot]
+      rw [ite_eq_right hnot]
       exact ih init (fun c hc => hcol c (List.mem_cons_of_mem _ hc))
         (fun c hc => hdiff c (List.mem_cons_of_mem _ hc))
 
@@ -310,7 +310,7 @@ theorem lastCellAt_skip_col_mod (w h : ℕ) (init : Char) (cells : List ((ℕ ×
       unfold lastCellAt
       rw [List.foldl_cons]
       have hc := hdiff cell (by exact List.mem_cons_self)
-      rw [if_neg (by rintro ⟨h1, -⟩; exact hc h1)]
+      rw [ite_eq_right (by rintro ⟨h1, -⟩; exact hc h1)]
       exact ih init (fun c hcm => hdiff c (List.mem_cons_of_mem _ hcm))
 
 /-- The boot prelude occupies only columns 0 and 1, so a lookup at column two
@@ -465,19 +465,19 @@ theorem lastCellAt_body {w h : ℕ} (instr : CMInstr) (D y dx dy : ℕ)
   cases instr with
   | inc c0 =>
       fin_cases c0
-      · simp only [blockWidth, blockHeight] at hdx hdy
+      · simp only [blockWidth, blockHeight] at hdx hdy hmodx hmody
         interval_cases dx <;> interval_cases dy <;>
           simp only [
-            blockBodyCells, blockBodyAt, lastCellAt, blockWidth, blockHeight, hmodx, hmody, h0y, hD,
+            blockBodyCells, blockBodyAt, lastCellAt, hmodx, hmody, h0y, hD,
             add_zero, ↓Char.isValue, Fin.zero_eta, Fin.isValue, List.foldl_cons, and_self,
             ↓reduceIte, Nat.one_le_ofNat, Nat.add_eq_left, one_ne_zero, and_true, Nat.reduceLeDiff,
             OfNat.ofNat_ne_zero, le_refl, List.foldl_nil, Nat.one_lt_ofNat, Nat.left_eq_add,
             and_false, zero_ne_one, OfNat.zero_ne_ofNat, Nat.add_left_cancel_iff,
             OfNat.ofNat_ne_one, OfNat.one_ne_ofNat, Nat.succ_ne_self, Nat.reduceEqDiff]
-      · simp only [blockWidth, blockHeight] at hdx hdy
+      · simp only [blockWidth, blockHeight] at hdx hdy hmodx hmody
         interval_cases dx <;> interval_cases dy <;>
           simp only [
-            blockBodyCells, blockBodyAt, lastCellAt, blockWidth, blockHeight, hmodx, hmody, h0y, hD,
+            blockBodyCells, blockBodyAt, lastCellAt, hmodx, hmody, h0y, hD,
             add_zero, ↓Char.isValue, Fin.mk_one, Fin.isValue, List.foldl_cons, and_self, ↓reduceIte,
             Nat.one_le_ofNat, Nat.add_eq_left, one_ne_zero, and_true, Nat.reduceLeDiff,
             OfNat.ofNat_ne_zero, le_refl, List.foldl_nil, Nat.one_lt_ofNat, Nat.left_eq_add,
@@ -485,20 +485,20 @@ theorem lastCellAt_body {w h : ℕ} (instr : CMInstr) (D y dx dy : ℕ)
             OfNat.ofNat_ne_one, OfNat.one_ne_ofNat, Nat.succ_ne_self, Nat.reduceEqDiff]
   | decz c0 _ =>
       fin_cases c0
-      · simp only [blockWidth, blockHeight] at hdx hdy
+      · simp only [blockWidth, blockHeight] at hdx hdy hmodx hmody
         interval_cases dx <;> interval_cases dy <;>
           simp only [
-            blockBodyCells, blockBodyAt, lastCellAt, blockWidth, blockHeight, hmodx, hmody, h0y, hD,
+            blockBodyCells, blockBodyAt, lastCellAt, hmodx, hmody, h0y, hD,
             add_zero, ↓Char.isValue, Fin.zero_eta, Fin.isValue, List.foldl_cons, and_self,
             ↓reduceIte, Nat.one_le_ofNat, Nat.add_eq_left, one_ne_zero, and_true, Nat.reduceLeDiff,
             OfNat.ofNat_ne_zero, Nat.one_lt_ofNat, Nat.reduceLT, le_refl, List.foldl_nil,
             Nat.left_eq_add, and_false, Nat.add_left_cancel_iff, OfNat.ofNat_ne_one, zero_ne_one,
             OfNat.zero_ne_ofNat, OfNat.one_ne_ofNat, Nat.succ_ne_self, Nat.reduceEqDiff,
             Nat.lt_add_one]
-      · simp only [blockWidth, blockHeight] at hdx hdy
+      · simp only [blockWidth, blockHeight] at hdx hdy hmodx hmody
         interval_cases dx <;> interval_cases dy <;>
           simp only [
-            blockBodyCells, blockBodyAt, lastCellAt, blockWidth, blockHeight, hmodx, hmody, h0y, hD,
+            blockBodyCells, blockBodyAt, lastCellAt, hmodx, hmody, h0y, hD,
             add_zero, ↓Char.isValue, Fin.mk_one, Fin.isValue, List.foldl_cons, and_self, ↓reduceIte,
             Nat.one_le_ofNat, Nat.add_eq_left, one_ne_zero, and_true, Nat.reduceLeDiff,
             OfNat.ofNat_ne_zero, Nat.one_lt_ofNat, Nat.reduceLT, le_refl, List.foldl_nil,
@@ -506,19 +506,19 @@ theorem lastCellAt_body {w h : ℕ} (instr : CMInstr) (D y dx dy : ℕ)
             OfNat.zero_ne_ofNat, OfNat.one_ne_ofNat, Nat.succ_ne_self, Nat.reduceEqDiff,
             Nat.lt_add_one]
   | jump _ =>
-      simp only [blockWidth, blockHeight] at hdx hdy
+      simp only [blockWidth, blockHeight] at hdx hdy hmodx hmody
       interval_cases dx <;> interval_cases dy <;>
         simp only [
-          blockBodyCells, blockBodyAt, lastCellAt, blockWidth, blockHeight, hmodx, hmody, h0y, hD,
+          blockBodyCells, blockBodyAt, lastCellAt, hmodx, hmody, h0y, hD,
           add_zero, ↓Char.isValue, List.foldl_cons, and_self, ↓reduceIte, Nat.one_le_ofNat,
           Nat.add_eq_left, one_ne_zero, and_true, List.foldl_nil, Nat.one_lt_ofNat, Nat.left_eq_add,
           and_false, zero_ne_one, Nat.add_left_cancel_iff, le_refl, OfNat.ofNat_ne_zero,
           OfNat.one_ne_ofNat, OfNat.ofNat_ne_one]
   | halt =>
-      simp only [blockWidth, blockHeight] at hdx hdy
+      simp only [blockWidth, blockHeight] at hdx hdy hmodx hmody
       interval_cases dx <;> interval_cases dy <;>
         simp only [
-          blockBodyCells, blockBodyAt, lastCellAt, blockWidth, blockHeight, hmodx, hmody, h0y, hD,
+          blockBodyCells, blockBodyAt, lastCellAt, hmodx, hmody, h0y, hD,
           add_zero, ↓Char.isValue, List.foldl_cons, and_self, ↓reduceIte, Nat.one_le_ofNat,
           Nat.add_eq_left, one_ne_zero, and_true, List.foldl_nil, Nat.one_lt_ofNat, Nat.left_eq_add,
           and_false, zero_ne_one, Nat.add_left_cancel_iff, le_refl, OfNat.ofNat_ne_zero,
@@ -682,9 +682,9 @@ theorem lastCellAt_const (w h : ℕ) (ch : Char) (cells : List ((ℕ × ℕ) × 
       unfold lastCellAt
       rw [List.foldl_cons]
       by_cases hm : cell.1.1 % w = x % w ∧ cell.1.2 % h = y % h
-      · rw [if_pos hm, hall cell (by exact List.mem_cons_self) hm]
+      · rw [ite_eq_left hm, hall cell (by exact List.mem_cons_self) hm]
         exact ih ch (fun c hc => hall c (List.mem_cons_of_mem _ hc))
-      · rw [if_neg hm]
+      · rw [ite_eq_right hm]
         exact ih ch (fun c hc => hall c (List.mem_cons_of_mem _ hc))
 
 end Completeness

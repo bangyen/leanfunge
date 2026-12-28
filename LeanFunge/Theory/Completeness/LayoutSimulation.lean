@@ -174,7 +174,7 @@ theorem encode_mod_zero (c : Fin 2) (s : CMState) :
   fin_cases c
   · simp only [encodeState, counterVal, CMInstr.read, Int.ofNat_eq_natCast,
       Fin.zero_eta, Fin.isValue,
-      if_pos, EuclideanDomain.mod_eq_zero, ne_eq]
+      ite_eq_left, EuclideanDomain.mod_eq_zero, ne_eq]
     have hdvd : (2 : Int) ∣ (encode s.c1 s.c2 : Int) ↔ (2 : ℕ) ∣ encode s.c1 s.c2 := by
       simpa only [Nat.cast_ofNat] using (Int.natCast_dvd_natCast (m := 2) (n := encode s.c1 s.c2))
     rw [hdvd]
@@ -258,7 +258,6 @@ theorem playfield_halt_get (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
           rw [flatMap_range_succ, lastCellAt_append, hprev]
           have hdyb : dy < blockHeight (prog.getD i .halt) := by
             rw [hhalt]
-            norm_num [blockHeight]
             exact hdy
           exact lastCellAt_block_after prog i k dx dy (by omega) (by omega) hdyb hH
               (blockBodyAt .halt dx dy)
@@ -274,8 +273,8 @@ theorem playfield_halt_get (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
             have hD1 : entryColumn prog k + 1 < pw := by omega
             have hy : blockRow prog k < ph := by omega
             have hy1 : blockRow prog k + 1 < ph := by omega
-            simpa only [blockBodyCells] using (lastCellAt_halt_body pw ph
-              (entryColumn prog k) (blockRow prog k) dx dy hdx hdy hD hD1 hy hy1)
+            exact lastCellAt_halt_body pw ph
+              (entryColumn prog k) (blockRow prog k) dx dy hdx hdy hD hD1 hy hy1
           exact hbody
   have hres := hmain prog.length (by omega) (by rfl)
   rw [hres]
@@ -310,11 +309,11 @@ theorem haltBlockRun (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
   have hc0 : s.grid.get (entryColumn prog i) (blockRow prog i) = '>' := by
     rw [hgrid]
     have h := playfield_halt_get prog i hi hhalt 0 0 (by norm_num) (by norm_num)
-    simpa only [blockBodyAt] using h
+    exact h
   have hc1 : s.grid.get (entryColumn prog i + 1) (blockRow prog i) = '@' := by
     rw [hgrid]
     have h := playfield_halt_get prog i hi hhalt 1 0 (by norm_num) (by norm_num)
-    simpa only [blockBodyAt] using h
+    exact h
   have h1 : run 1 s = some { s with
     dir := .right, pc := (entryColumn prog i + 1, blockRow prog i) } := by
     rw [show run 1 s = step s by rfl]
@@ -410,10 +409,10 @@ theorem sim_jump (prog : CMProgram) (i k : ℕ) (hi1 : i + 1 < prog.length)
       stack := [encodeState { pc := k, c1 := c1, c2 := c2 }],
       pc := (entryColumn prog k, blockRow prog k),
       dir := .down } := by
-    dsimp only [cm]
-    simpa only [hstack] using (run_append s s1
+    rw [show [encodeState { pc := k, c1 := c1, c2 := c2 }] = s.stack from hstack.symm]
+    exact run_append s s1
       (some { s with pc := (entryColumn prog k, blockRow prog k), dir := .down })
-      2 (corridorSteps prog i k) h1' h2)
+      2 (corridorSteps prog i k) h1' h2
   exact h12
 
 /-- A `halt` block stops the machine. -/
@@ -475,8 +474,8 @@ theorem sim_decz_zero (prog : CMProgram) (i k : ℕ) (c : Fin 2) (hi1 : i + 1 < 
       pc := (entryColumn prog k, blockRow prog k), dir := .down })
       (4 + 1) (corridorSteps prog i k) h12 h3
   have htotal : 4 + 1 + corridorSteps prog i k = 5 + corridorSteps prog i k := by omega
-  rw [← htotal]
-  simpa only [hstack, Nat.reduceAdd] using h123
+  rw [← htotal, show [encodeState { pc := k, c1 := c1, c2 := c2 }] = s.stack from hstack.symm]
+  exact h123
 
 /-- A `decz` block on a positive counter decrements and falls through to the
     next block. -/
@@ -642,7 +641,7 @@ theorem sim_step (prog : CMProgram) (hwell : wellFormed prog) (s₀ : CMState)
           exact this hh
       have hrun := sim_inc prog s₀.pc c hi1 hinc s hsm hpc hgrid hstack
       refine ⟨5, by omega, ?_⟩
-      simpa only [afterState, blockEntry] using hrun
+      exact hrun
   | decz c k =>
       have hdecz : prog.getD s₀.pc .halt = .decz c k := by
         simpa only [CMInstr.instrAt, List.getD_eq_getElem?_getD, instrAt] using hget
@@ -674,7 +673,7 @@ theorem sim_step (prog : CMProgram) (hwell : wellFormed prog) (s₀ : CMState)
             exact this hh
         have hrun := sim_decz_nonzero prog s₀.pc c hi1 hdecz s hsm hpc hgrid hstack hz
         refine ⟨10, by omega, ?_⟩
-        simpa only [afterState, blockEntry] using hrun
+        exact hrun
   | jump k =>
       have hjump : prog.getD s₀.pc .halt = .jump k := by
         simpa only [CMInstr.instrAt, List.getD_eq_getElem?_getD, instrAt] using hget

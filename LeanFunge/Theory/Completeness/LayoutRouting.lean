@@ -512,7 +512,7 @@ theorem lastCellAt_block_header (prog : CMProgram) (y x : ℕ) (hy : y < prog.le
           exact hne this.symm
         simp only [hxE, and_self, ↓reduceIte, ↓Char.isValue, eq_comm, ge_iff_le,
           right_eq_ite_iff]
-        all_goals intro h; exfalso; omega
+        intro h; exfalso; omega
       · simp only [
         hxE, eq_comm, and_true, ↓reduceIte, Nat.add_one_sub_one, ge_iff_le, ↓Char.isValue]
   | jump k =>
@@ -546,7 +546,7 @@ theorem lastCellAt_block_header (prog : CMProgram) (y x : ℕ) (hy : y < prog.le
           exact hne this.symm
         simp only [hxE, and_self, ↓reduceIte, ↓Char.isValue, eq_comm, ge_iff_le,
           Order.add_one_le_iff, right_eq_ite_iff]
-        all_goals intro h; exfalso; omega
+        intro h; exfalso; omega
       · simp only [
         hxE, eq_comm, and_true, ↓reduceIte, Nat.add_one_sub_one, ge_iff_le, Order.add_one_le_iff,
         ↓Char.isValue]

@@ -121,7 +121,7 @@ theorem run_append (s s' : State w h) (result : Option (State w h))
         rw [Nat.add_succ, run, hprefix]
         exact h₂
       · rw [run, hmid] at h₂
-        have hstep : step sₘ = result := by simpa only using h₂
+        have hstep : step sₘ = result := h₂
         have hprefix := ih (some sₘ) hmid
         rw [Nat.add_succ, run, hprefix]
         exact hstep

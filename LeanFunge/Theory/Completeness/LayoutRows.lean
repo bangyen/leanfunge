@@ -144,10 +144,10 @@ theorem foldl_put_cells (g : Grid w h) (cells : List ((ℕ × ℕ) × Char))
       unfold Grid.put
       simp only [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy]
       by_cases hc : cell.1.1 % w = x ∧ cell.1.2 % h = y
-      · simp only [hc.1, hc.2, and_self, if_true]
+      · simp only [hc.1, hc.2, and_self, ite_true]
       · have hne : ¬ (x = cell.1.1 % w ∧ y = cell.1.2 % h) := by
           rintro ⟨rfl, rfl⟩; exact hc ⟨rfl, rfl⟩
-        simp only [hne, hc, if_false]
+        simp only [hne, hc, ite_false]
 
 /-- Outside the playfield extent, a fold of puts leaves the cell untouched:
     every put lands at a coordinate already reduced modulo the size. -/
@@ -164,7 +164,7 @@ theorem foldl_put_cells_out (g : Grid w h) (cells : List ((ℕ × ℕ) × Char))
       have hne : ¬ (x = cell.1.1 % w ∧ y = cell.1.2 % h) := by
         rintro ⟨rfl, rfl⟩
         exact hout ⟨Nat.mod_lt _ hw, Nat.mod_lt _ hh⟩
-      simp only [hne, if_false]
+      simp only [hne, ite_false]
 
 /-- The raw cell function of the generated playfield is the last-placed cell,
     at any position inside the playfield. -/

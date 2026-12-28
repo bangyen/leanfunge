@@ -46,7 +46,7 @@ namespace Completeness
     which clamps invalid inputs to `'\0'` and so is not injective on `ℕ`. -/
 def charEquivSubtype : Char ≃ { n : ℕ // n.isValidChar } where
   toFun c := ⟨c.toNat, c.valid⟩
-  invFun n := Char.ofNatAux n.1 n.2
+  invFun n := Char.ofNatAux n.val n.property
   left_inv _ := Char.ext rfl
   right_inv _ := Subtype.ext rfl
 
@@ -62,7 +62,7 @@ theorem primrec_isValidChar : PrimrecPred (fun n : ℕ => n.isValidChar) :=
 
 /-- `Primcodable Char`, which mathlib does not provide. `Primcodable.subtype`
     is a `def` rather than an instance, so it is supplied explicitly here. -/
-instance : Primcodable Char :=
+instance instPrimcodableChar : Primcodable Char :=
   letI : Primcodable { n : ℕ // n.isValidChar } :=
     Primcodable.subtype primrec_isValidChar
   Primcodable.ofEquiv _ charEquivSubtype

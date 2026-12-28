@@ -5,8 +5,8 @@ Authors: Bangyen Pham
 -/
 import LeanFunge.Core.Semantics
 import LeanFunge.Theory.Run.Relational
+import Mathlib.Basic.ExistsUnique
 import Mathlib.Data.Nat.Notation
-import Mathlib.Logic.ExistsUnique
 
 /-!
 # Run-Level Halting Characterization
@@ -89,7 +89,7 @@ theorem run_none_exists_halt (s : State w h) (n : ℕ) (hnone : run n s = none) 
       · rcases ih hrun with ⟨m, sₘ, hm, hr, hs⟩
         refine ⟨m, sₘ, Nat.lt_trans hm (Nat.lt_succ_self n), hr, hs⟩
       · rw [run, hrun] at hnone
-        have hstep : step sₙ = none := by simpa only using hnone
+        have hstep : step sₙ = none := hnone
         exact ⟨n, sₙ, Nat.lt_succ_self n, hrun, hstep⟩
 
 /-- A run halts exactly when it reaches a state whose next step halts. -/

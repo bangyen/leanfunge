@@ -173,14 +173,14 @@ theorem playfield_drop_get (prog : CMProgram) (x y : ℕ) (hy : y < prog.length)
             have h1 := hep k
             have h2 := hep 0
             simp only [] at hdrop
-            rw [if_neg (by omega), if_neg (by omega)] at hdrop
+            rw [ite_eq_right (by omega), ite_eq_right (by omega)] at hdrop
             exact absurd hdrop (by simp only [↓Char.isValue, Char.reduceEq, not_false_eq_true])
         | decz _ k =>
             rw [hget] at hdrop
             have h1 := hep k
             have h2 := hep 0
             simp only [] at hdrop
-            rw [if_neg (by omega), if_neg (by omega)] at hdrop
+            rw [ite_eq_right (by omega), ite_eq_right (by omega)] at hdrop
             exact absurd hdrop (by simp only [↓Char.isValue, Char.reduceEq, not_false_eq_true])
       · omega
     subst hx1

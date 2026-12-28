@@ -103,7 +103,7 @@ project convention that `Core` files contain only definitions.
 - `Theory/Grid.lean`: the `wrapCoord` lemmas for signed coordinates, and
   `get_put_self`, `put_put`, and `get_put_other` —
   algebra of the self-modifying playfield. The proofs expose the `if`/`dite`
-  behind `put` with `change`, then reason with `dif_pos`/`dif_neg`.
+  behind `put` with `change`, then reason with `dite_eq_left`/`dite_eq_right`.
   `ofRows_cells_out_of_rows` and `ofRows_cells_out_of_col` prove that the
   playfield construction fills missing rows and cells with spaces, and
   `put_get_roundtrip` proves the interpreter's `p`/`g` round-trip for valid
@@ -355,10 +355,12 @@ verify the loop programs without hitting the default recursion limit.
 
 ## Build Notes
 
-The project requires Mathlib pinned at `v4.28.0` (see `lakefile.toml`). The
+The project requires Mathlib pinned at `v4.37.1` (see `lakefile.toml`). The
 playfield and position arithmetic rely on the `ℕ` notation from
-`Mathlib.Data.Nat.Notation`; `Core` files import it directly. In Lean 4.28
-`List.get?` was removed, so `Grid.ofRows` uses `List.getD`.
+`Mathlib.Data.Nat.Notation`; `Core` files import it directly. Since Lean 4.28
+`List.get?` no longer exists, so `Grid.ofRows` uses `List.getD`. The files do not
+use Lean's module system yet; `allowNonModules` in `lakefile.toml` turns off the
+warning Mathlib gives about that.
 
 ### Two traps in the layout proofs
 

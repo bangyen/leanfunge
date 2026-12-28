@@ -159,7 +159,7 @@ theorem decreasing_machine_terminates {next : ℕ → Option ℕ}
        | none => True
        | some m => m = 0) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       cases hnext : next n with
       | none =>
           by_cases hn : n = 0

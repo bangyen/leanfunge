@@ -107,7 +107,7 @@ theorem mod_step_up (b k n : ℕ) (hk : k ≤ b) (hb : b - k < n) :
 /-- Iterated up steps inside the playfield land at the reduced row. -/
 lemma runPos_up_pos (w h : ℕ) (x y k : ℕ) (hx : x < w) (hk : k ≤ y) (hy : y < h) :
     runPos w h k Direction.up (x % w, y % h) = (x, y - k) := by
-  haveI : NeZero h := ⟨by omega⟩
+  have : NeZero h := ⟨by omega⟩
   rw [runPos_up]
   have hmul : k * h = k * (h - 1) + k := by
     conv_lhs => rw [show h = (h - 1) + 1 by omega]
@@ -128,7 +128,7 @@ lemma runPos_right_pos (w h : ℕ) (x y k : ℕ) (hx : x + k < w) (hy : y < h) :
 /-- Iterated left steps inside the playfield land at the reduced column. -/
 lemma runPos_left_pos (w h : ℕ) (x y k : ℕ) (hy : y < h) (hk : k ≤ x) (hx : x < w) :
     runPos w h k Direction.left (x % w, y % h) = (x - k, y) := by
-  haveI : NeZero w := ⟨by omega⟩
+  have : NeZero w := ⟨by omega⟩
   rw [runPos_left]
   have hmul : k * w = k * (w - 1) + k := by
     conv_lhs => rw [show w = (w - 1) + 1 by omega]

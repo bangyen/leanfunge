@@ -156,7 +156,7 @@ theorem run_input_prefix (s : State w h) (n : ℕ) (s' : State w h) (h : run n s
       · rw [run, hrun] at h
         cases h
       · rw [run, hrun] at h
-        have hstep : step sₙ = some s' := by simpa only using h
+        have hstep : step sₙ = some s' := h
         rcases ih sₙ hrun with ⟨pre₁, hpre₁⟩
         rcases step_input_prefix sₙ s' hstep with ⟨pre₂, hpre₂⟩
         exact ⟨pre₁ ++ pre₂, by
@@ -180,7 +180,7 @@ theorem run_output_prefix (s : State w h) (n : ℕ) (s' : State w h) (h : run n 
       · rw [run, hrun] at h
         cases h
       · rw [run, hrun] at h
-        have hstep : step sₙ = some s' := by simpa only using h
+        have hstep : step sₙ = some s' := h
         rcases ih sₙ hrun with ⟨suf₁, hsuf₁⟩
         rcases step_output_prefix sₙ s' hstep with ⟨suf₂, hsuf₂⟩
         exact ⟨suf₁ ++ suf₂, by

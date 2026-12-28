@@ -63,6 +63,14 @@ example (n : ℕ) : run (18 * n + 16) (factorialInputState n) = none :=
 example (n : ℕ) : halts (factorialInputState n) :=
   halts_of_run_eq_none _ (factorialInput_halts n)
 
+example (n : ℕ) :
+    (run (40 * (natDigits n).length - 10) (printDecimalState n)).map (fun s => s.output)
+      = some (toString n) :=
+  printDecimal_output n
+
+example (n : ℕ) : halts (printDecimalState n) :=
+  halts_of_run_eq_none _ (printDecimal_halts n)
+
 example : (run 4 inputState).map (fun s => s.output) = some "7" :=
   input_output
 

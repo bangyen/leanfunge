@@ -11,6 +11,7 @@ import LeanFunge.Examples.Factorial
 import LeanFunge.Examples.FactorialInput
 import LeanFunge.Examples.HelloWorld
 import LeanFunge.Examples.Input
+import LeanFunge.Examples.PrintDecimal
 import LeanFunge.Examples.PutGet
 import LeanFunge.Examples.Quine
 import LeanFunge.Examples.Random

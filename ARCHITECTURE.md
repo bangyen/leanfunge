@@ -297,6 +297,7 @@ no external interpreter is trusted.
 | `Countdown` | 26×4 loop with cell counter | output `321`, halts after 133 steps |
 | `Factorial` | 26×4 loop with cell counter | computes `3!`, final stack `[6]`, halts |
 | `FactorialInput` | two loops on the stack (80×25) | for *every* natural number `n`, reads `n`, prints `n!`, and halts after `18 * n + 16` steps |
+| `PrintDecimal` | two loops on the stack (80×25) | for *every* natural number `n`, reads `n`, prints its digits with `,`, and halts after `40 * k - 9` steps, where `k` is the number of digits |
 | `Input` | `&2+.@`, `&.@`, `&@` (5×1, 3×1, 2×1) | reads `5`→prints `7`, reads `12`→prints `12`, reads `-3` onto the stack |
 | `DecimalOutput` | 48×10 extraction/print loops | reads `0`, `5`, `123`, `12345` and prints each back as characters; the printed output re-parses to the original number. Not correct for every number: `55296` prints `0` |
 | `SelfMod` | `>88*80p  `, `>77*70p  @` (10×1) | writes its own `@` and halts; writes a `1` and executes it |
@@ -311,8 +312,8 @@ instruction pointer reach and execute the written instruction. `Theory/Memory.le
 lifts these kernel computations to theorems about the whole playfield (see
 below).
 
-`FactorialInput` is the one example proved for all inputs rather than run on
-fixed ones. `countDown_step` and `multiply_step` describe one pass of each loop,
+`FactorialInput` and `PrintDecimal` are proved for all inputs rather than run on
+fixed ones. In `FactorialInput`, `countDown_step` and `multiply_step` describe one pass of each loop,
 `countDown_run` and `multiply_run` extend them to whole loops by induction, and
 `run_append` joins the pieces. It keeps its values on the stack because a cell
 holds a character, so a counter stored with `p` could not grow without bound.
@@ -326,7 +327,8 @@ digits in reverse order, adds 48, and prints with `,`. The theorem
 `decimal_roundtrip` re-parses each printed output with `parseInt`,
 reconstructing the original number — the dual of the `&` parser. It does not hold
 for every number: a cell cannot hold a value that is not a character code, so
-`55296` prints `0` (`large_output`).
+`55296` prints `0` (`large_output`). `PrintDecimal` does the same job on the
+stack and is correct for every number.
 
 The two looping programs use a common structure: the counter lives in the cell
 `(0, 0)`, the loop check is `00g!|` (fetch, logical-not, vertical branch), and

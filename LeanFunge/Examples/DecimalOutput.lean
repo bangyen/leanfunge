@@ -18,7 +18,7 @@ reconstructs the original number, so the routine round-trips with the parser.
 This holds only for numbers that are valid character codes, because the running
 value is kept in a playfield cell. Surrogate codes (`55296` to `57343`) and
 numbers above `1114111` are stored as `0`; `large_output` shows the first
-failure.
+failure. `PrintDecimal` keeps everything on the stack and has no such limit.
 
 The playfield is 48 wide and 10 tall. `(0, 0)` holds the running value and
 `(1, 0)` the digit count; digits are stored at `(0, 2), (0, 3), ...`:

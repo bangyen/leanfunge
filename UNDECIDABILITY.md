@@ -8,20 +8,16 @@ is shaped the way it is. The simulation it builds on is described in
 ## 1. The result
 
 ```lean
-theorem befunge_undecidable_of_twoCounter
-    (h2cm : ¬ ComputablePred
-      (fun prog : CMProgram => CMInstr.halts prog (CMInstr.startCM 0 0))) :
-    ¬ ComputablePred (fun p : ℕ × ℕ × List (List Char) =>
-        halts (State.init (Grid.ofRows p.1 p.2.1 p.2.2)))
+theorem befunge_undecidable : ¬ ComputablePred befungeHalts
+
+theorem befunge_halting_hard {P : α → Prop} (hP : REPred P) : P ≤₀ befungeHalts
 ```
 
-If two-counter machine halting is undecidable, then so is the halting of
-Befunge-93 programs, given as a width, a height, and rows of text. The proof has
-no `sorry` and uses only the three standard axioms.
-
-**What is assumed.** `h2cm` is a classical result (Minsky), but mathlib has no
-counter-machine model, so it appears here as an explicit hypothesis. Section 5
-describes what proving it would take.
+`befungeHalts (w, h, rows)` says that the Befunge-93 program with that width,
+height, and rows of text halts. The first theorem says no algorithm decides it.
+The second says it is as hard as any recursively enumerable predicate: each one
+reduces to it by a computable map. Neither has any hypotheses beyond the ones
+shown, and the proofs use only the three standard axioms.
 
 **What is covered.** The playfield size is part of the input and stack cells are
 unbounded integers. The theorem says nothing about a fixed 80×25 playfield or
@@ -105,15 +101,35 @@ and `computable_compile` converts once at the end with `Primrec.to_comp`.
 - Facts are stated uncurried, for the reason given in the build notes of
   [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
-## 5. What would make it unconditional
+## 5. Two-counter machines are universal
 
-Only `h2cm` is missing. The narrowest route is a reduction to two-counter
-machines from `Turing.ToPartrec.Code`, a small language of list functions in
-mathlib's `Mathlib/Computability/TMConfig.lean`. Mathlib already proves that
-every partial recursive function has such a code.
+Mathlib has no counter-machine model, so this is proved here, starting from its
+partial recursive functions. Two choices keep it short.
 
-The work is in encoding a list machine's state into two counters and proving
-each of the seven constructors correct, including the unbounded `fix`. That is a
-substantial project of general computability theory, and it belongs in mathlib
-rather than here. Once it exists, supplying it for `h2cm` makes the theorem
-unconditional with no other changes.
+**Only total functions are compiled.** A partial recursive `f` is defined at `n`
+exactly when some `k` makes a primitive recursive `e k n` zero, where `e` asks
+whether `f` has finished within `k` rounds (mathlib's `evaln`). So the compiler
+only has to handle primitive recursion, and a single outer loop tries
+`k = 0, 1, …`.
+
+**The compiler need not be computable.** The machine is the same for every
+input, apart from a loader at the end that puts `n` into a register. The map
+from `n` to the machine is therefore a fixed list followed by a computable one,
+whatever went into the fixed part (`primrec_searchMachine`).
+
+The steps are:
+
+| Module | What it proves |
+| :--- | :--- |
+| `LoopProgram` | every primitive recursive function has a loop program (`computes_of_primrec'`) |
+| `LoopCompile` | loop programs run correctly on two counters (`reaches_loopCode`) |
+| `Minsky` | the search machine halts exactly when a zero exists (`searchMachine_halts_iff`), hence `twoCounter_halting_hard` |
+
+`LoopProgram` uses mathlib's `Nat.Primrec'`, whose functions take vectors, so no
+pairing function has to be computed. Each program leaves its inputs alone and
+uses only registers above a given one, which is what lets the induction compose
+them.
+
+`LoopCompile` keeps register `r` as the exponent of the `r`-th prime in the first
+counter. Incrementing multiplies by that prime. A loop divides by it, and if it
+does not divide, the remainder is added back and the loop ends.

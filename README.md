@@ -20,9 +20,8 @@ theorems about it.
 > [!NOTE]
 > The playfield size is a parameter, not the standard 80×25, and stack cells
 > are unbounded integers. The Turing-completeness and undecidability results
-> rely on both, and each takes one classical fact as given: that two-counter
-> machines are universal. They say nothing about a fixed 80×25 playfield or
-> machine-word cells.
+> rely on both. They say nothing about a fixed 80×25 playfield or machine-word
+> cells.
 
 ## Try a tiny verified program
 
@@ -153,12 +152,13 @@ The implementation is organized into `Core` (definitions), `Theory`
   construction, its five proof layers, and the capstone theorem are walked
   through in [`COMPLETENESS.md`](COMPLETENESS.md).
 - **Undecidability** (`Theory.Completeness.Undecidable`): Befunge-93 halting is
-  undecidable, conditional on the classical undecidability of two-counter
-  halting — `befunge_undecidable_of_twoCounter`. The statement is phrased over
-  program *text*, since `Grid` holds a function and so no state-based domain is
-  `Primcodable`, and the reduction runs through a `Computable` compiler. The
-  one external input is 2CM universality itself, which mathlib does not
-  contain; see [`UNDECIDABILITY.md`](UNDECIDABILITY.md).
+  undecidable (`befunge_undecidable`), and every recursively enumerable
+  predicate reduces to it (`befunge_halting_hard`). Nothing is assumed: the
+  universality of two-counter machines, Minsky's theorem, is proved here from
+  mathlib's partial recursive functions (`twoCounter_halting_hard`). The
+  statements are phrased over program *text*, since `Grid` holds a function and
+  so no state-based domain is `Primcodable`; see
+  [`UNDECIDABILITY.md`](UNDECIDABILITY.md).
 - **Verified example programs** (`LeanFunge.Examples`): kernel-checked
   `HelloWorld`, `Arithmetic`, `Trampoline`, `PutGet`, `Countdown`, `Factorial`,
   `Input`, `DecimalOutput`, `SelfMod`, `Quine`, `Echo`, `Wrap`, and the
@@ -180,8 +180,8 @@ verified example programs.
 The second is a *construction* rather than a property, and is now the larger
 half by volume: `Theory.Completeness` compiles an arbitrary two-counter
 machine into a Befunge playfield that simulates it step for step
-(`universal_simulation`), and on top of that reduces two-counter halting to
-Befunge halting (`befunge_undecidable_of_twoCounter`). This reaches outside
+(`universal_simulation`), and on top of that reduces every recursively
+enumerable predicate to Befunge halting (`befunge_halting_hard`). This reaches outside
 Befunge — the counter machines, their encoding, and the computability
 plumbing are not facts about the language — but it is what makes the
 Turing-completeness and undecidability claims machine-checked rather than
@@ -193,9 +193,7 @@ rotation, dead no-op elimination, constant folding); the program-equivalence
 framework that supported them was removed. A Befunge-98 fingerprint and
 self-interpreters (programs that interpret Befunge, verified to match direct
 execution) are also out, as their correctness proofs are program-equivalence
-reasoning rather than properties of the language. The classical universality
-of two-counter machines stays external too — it belongs upstream in mathlib,
-not here.
+reasoning rather than properties of the language.
 
 **Design choices.** Befunge's specification leaves several behaviors
 unspecified; LeanFunge makes the following choices, all documented in
@@ -246,10 +244,9 @@ unspecified; LeanFunge makes the following choices, all documented in
   path-dependent and hold for `run` only.
 - The completeness development (`Theory.Completeness`) is complete for
   Befunge-93's side: `universal_simulation` gives *every* two-counter machine
-  a playfield that simulates it. What it does not claim is the classical
-  result that two-counter machines are themselves Turing complete, which
-  mathlib does not contain; that last step is a library of classical
-  computability theory rather than a gap in this development. The
+  a playfield that simulates it, and `twoCounter_halting_hard` shows such
+  machines are universal. The results are about halting: inputs are built into
+  the program rather than read with `&`. The
   construction does not require changing the fixed-grid semantics: unbounded
   memory comes from the unbounded stack, and the finite playfield supplies
   only finite control.

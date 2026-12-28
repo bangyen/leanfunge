@@ -28,8 +28,7 @@ A state `CMState` is the program counter and the two counters; `step` is a
 total function `CMState → Option CMState` (`none` when the machine halts), and
 `run` threads `Option`s for `n` steps. `CMInstr.halts prog s₀` means the run
 reaches `none` after finitely many steps. This is the standard 2CM formalism
-that is known to be universal; that *classical* link is the one piece not
-reproven here (see §7).
+known to be universal, which `Minsky.lean` proves here as well (see §7).
 
 ## 2. The encoding
 
@@ -172,6 +171,9 @@ grid. The construction sidesteps both by design:
 | `LayoutBoot` | the boot prelude, `boot_run`, `boot_halts_iff` |
 | `Encodable` | `Primcodable` instances for the machine and `Char` |
 | `PrimrecLayout` | the compiler is primitive recursive |
+| `LoopProgram` | loop programs for primitive recursive functions |
+| `LoopCompile` | loop programs compiled to two counters |
+| `Minsky` | two-counter machines are universal |
 | `Undecidable` | the reduction from two-counter halting |
 
 `Tests/Completeness/LayoutCorridorRoute.lean` and
@@ -186,24 +188,16 @@ What is *not* claimed:
   the machine's program, and the simulation stores the counters in one
   unbounded integer on the stack. Implementations with the standard playfield
   size or machine-word cells are outside the result.
-- **The classical universality of two-counter machines.** That 2CMs can
-  simulate Turing machines is a classical result not present in mathlib. This
-  development stops at the (machine-checked) simulation of 2CMs on Befunge-93
-  playfields; the last step to full Turing-completeness is the 2CM
-  universality result, which mathlib's computability library does not yet
-  contain, not a Lean gap here. Note the halting
-  *equivalence* is proven (`simulation_halts_iff`) — the playfield halts
-  exactly when the machine does — so what remains external is only the
-  classical fact, not the correspondence.
-- **Undecidability itself**, unconditionally. The equivalence above says the
-  generated playfield's halting mirrors the machine's, and
-  `Theory.Completeness.Undecidable` now turns that into a reduction:
-  `befunge_undecidable_of_twoCounter` proves that if two-counter halting is
-  undecidable then so is Befunge-93 halting. The statement is phrased over
-  program *text*, since `Grid` stores its cells as a function and so no
-  predicate over grids can be the domain of a `ComputablePred` at all. What is
-  still assumed is the same 2CM bridge as above, now as an explicit hypothesis
-  rather than prose. See `UNDECIDABILITY.md`.
+- **A Befunge program for every partial recursive function, with input and
+  output.** The results are about halting: `universal_simulation` turns every
+  two-counter machine into a playfield that halts exactly when it does, and
+  `twoCounter_halting_hard` turns every recursively enumerable predicate into
+  the halting of a two-counter machine. Inputs are built into the program
+  rather than read with `&`.
+
+Two-counter universality used to be assumed. It is now proved, so
+`befunge_undecidable` and `befunge_halting_hard` hold with no hypotheses. See
+[`UNDECIDABILITY.md`](UNDECIDABILITY.md).
 
 Everything the construction claims — the cell lookups, the block executions,
 the corridor routing, the step-for-step simulation, and the universality

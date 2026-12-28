@@ -17,6 +17,7 @@ import Tests.Completeness.LayoutJumpBlock
 import Tests.Completeness.LayoutRouting
 import Tests.Completeness.LayoutRowAt
 import Tests.Completeness.LayoutSimulation
+import Tests.Completeness.Minsky
 import Tests.Completeness.PairEncoding
 import Tests.Completeness.Routing
 import Tests.Completeness.TwoCounter

@@ -298,7 +298,7 @@ no external interpreter is trusted.
 | `Factorial` | 26×4 loop with cell counter | computes `3!`, final stack `[6]`, halts |
 | `FactorialInput` | two loops on the stack (80×25) | for *every* natural number `n`, reads `n`, prints `n!`, and halts after `18 * n + 16` steps |
 | `Input` | `&2+.@`, `&.@`, `&@` (5×1, 3×1, 2×1) | reads `5`→prints `7`, reads `12`→prints `12`, reads `-3` onto the stack |
-| `DecimalOutput` | 48×10 extraction/print loops | reads `0`, `5`, `123`, `12345` and prints each back as characters; the printed output re-parses to the original number |
+| `DecimalOutput` | 48×10 extraction/print loops | reads `0`, `5`, `123`, `12345` and prints each back as characters; the printed output re-parses to the original number. Not correct for every number: `55296` prints `0` |
 | `SelfMod` | `>88*80p  `, `>77*70p  @` (10×1) | writes its own `@` and halts; writes a `1` and executes it |
 | `Quine` | `01->1# +# :# 0# g# ,# :# 5# 8# *# 4# +# -# _@` (45×1) | reads each playfield cell with `g` and prints it with `,`; after 2407 steps the output is exactly its own source, halting one step later |
 | `Echo` | `~,@` (3×1) | reads a character with `~` and prints it back with `,`; output `x`, halts after 3 steps |
@@ -324,7 +324,9 @@ extraction loop divides by 10 (`55+/`), stores each remainder digit in a cell
 of column 0, and stores the quotient back, while a print loop fetches the
 digits in reverse order, adds 48, and prints with `,`. The theorem
 `decimal_roundtrip` re-parses each printed output with `parseInt`,
-reconstructing the original number — the dual of the `&` parser.
+reconstructing the original number — the dual of the `&` parser. It does not hold
+for every number: a cell cannot hold a value that is not a character code, so
+`55296` prints `0` (`large_output`).
 
 The two looping programs use a common structure: the counter lives in the cell
 `(0, 0)`, the loop check is `00g!|` (fetch, logical-not, vertical branch), and

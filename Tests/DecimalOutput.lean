@@ -49,4 +49,10 @@ example :
     (run 150 zeroState).map (fun s => parseInt s.output.toList) = some ([], 0) :=
   decimal_roundtrip
 
+example : (run 150 largeState).map (fun s => s.output) = some "0" :=
+  large_output
+
+example : run 159 largeState = none :=
+  large_halts
+
 end LeanFunge.Tests

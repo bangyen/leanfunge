@@ -15,6 +15,11 @@ of column 0, and a print loop fetches them in reverse order, adding 48 to
 print each digit. The printed output, when re-parsed by `&` (`parseInt`),
 reconstructs the original number, so the routine round-trips with the parser.
 
+This holds only for numbers that are valid character codes, because the running
+value is kept in a playfield cell. Surrogate codes (`55296` to `57343`) and
+numbers above `1114111` are stored as `0`; `large_output` shows the first
+failure.
+
 The playfield is 48 wide and 10 tall. `(0, 0)` holds the running value and
 `(1, 0)` the digit count; digits are stored at `(0, 2), (0, 3), ...`:
 - Row 0: init (`& 00p 010p`), the extraction check `|` at `(8, 0)`, and the
@@ -39,6 +44,7 @@ first print row) and flows right into the print body.
 * `decimal5State`: The same program reading `12345`.
 * `singleState`: The same program reading `5`.
 * `zeroState`: The same program reading `0`.
+* `largeState`: The same program reading `55296`, which is not a character code.
 
 ## Theorems
 
@@ -50,6 +56,9 @@ first print row) and flows right into the print body.
 * `single_halts`: The `5` run halts after 159 steps.
 * `zero_output`: Reading `0` prints `0`.
 * `zero_halts`: The `0` run halts after 159 steps.
+* `large_output`: Reading `55296` prints `0`, so the program is not correct for
+  every input.
+* `large_halts`: The `55296` run halts after 159 steps.
 * `decimal_roundtrip`: Re-parsing each printed output with `parseInt`
   reconstructs the original number.
 -/
@@ -87,6 +96,10 @@ def singleState : State 48 10 := { (State.init decimalGrid) with input := String
 /-- The initial state, reading `0`. -/
 def zeroState : State 48 10 := { (State.init decimalGrid) with input := String.toList "0" }
 
+/-- The initial state, reading `55296`: the first number that is not a valid
+    character code. -/
+def largeState : State 48 10 := { (State.init decimalGrid) with input := String.toList "55296" }
+
 /-- Reading `123` prints `123`. -/
 theorem decimal_output :
     (run 400 decimalState).map (fun s => s.output) = some "123" := by
@@ -121,6 +134,16 @@ theorem zero_output :
 
 /-- The `0` run halts after 159 steps. -/
 theorem zero_halts : run 159 zeroState = none := by
+  decide
+
+/-- Reading `55296` prints `0`: the program is not correct for every input,
+    because a cell cannot hold a value that is not a character code. -/
+theorem large_output :
+    (run 150 largeState).map (fun s => s.output) = some "0" := by
+  decide
+
+/-- The `55296` run halts after 159 steps. -/
+theorem large_halts : run 159 largeState = none := by
   decide
 
 /-- Re-parsing the printed output with `&` reconstructs the original number:

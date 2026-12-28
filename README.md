@@ -231,8 +231,10 @@ unspecified; LeanFunge makes the following choices, all documented in
 **Limitations.**
 
 - The `DecimalOutput` program's round-trip (`decimal_roundtrip`) is verified
-  for concrete inputs only — a generic statement would require a
-  program-level correctness proof of its loops. The `.` output encoding's
+  for concrete inputs only, and does not hold for every number. The program
+  keeps its value in a playfield cell, which holds a character, so numbers that
+  are not character codes are read as `0`: `55296` prints `0` (`large_output`).
+  `FactorialInput` avoids this by staying on the stack. The `.` output encoding's
   round-trip (`parseInt_formatInt`) is fully generic.
 - Every verified example *except* `Random` is deterministic; the
   nondeterminism of `?` is captured by the transition relation rather than by

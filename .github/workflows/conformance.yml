@@ -1,0 +1,30 @@
+name: Conformance
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Build the interpreter
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
+          build-args: befunge
+
+      - name: Fetch the reference interpreter
+        run: conformance/fetch_bef.sh "$RUNNER_TEMP/bef"
+
+      - name: Compare the interpreters
+        run: conformance/compare.py --bef "$RUNNER_TEMP/bef/bef"

@@ -339,6 +339,8 @@ verify the loop programs without hitting the default recursion limit.
 - `LeanFunge/Cli.lean`, `Main.lean`: The `befunge` executable. It performs
   input and output around `stepChoice`, drawing a random direction at each `?` and
   fetching input one line at a time when a step needs it.
+- `conformance`: Compares the `befunge` executable with `bef`, the reference
+  interpreter. Documented differences are pinned on both sides.
 - `Tests`: Executable `example` statements that re-assert the theorems.
 - `scripts`: Repository guard checks (naming, imports, copyright, formatting).
 

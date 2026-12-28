@@ -74,8 +74,32 @@ Each `?` picks a direction at random; `--seed N` repeats the same choices.
 direction is picked, the step is one the semantics allows. That the four are
 equally likely is tested, not proved.
 
-The interpreter follows the [design choices](#scope--limitations) below, so some
-programs behave differently than elsewhere.
+CI runs fixed and randomly generated programs through both this interpreter and
+[`bef`](https://github.com/catseye/Befunge-93), the reference implementation,
+and checks that they agree. They differ in these cases, where LeanFunge follows
+its [design choices](#scope--limitations):
+
+| Case | LeanFunge | `bef` 2.25 |
+| :--- | :--- | :--- |
+| `.` | prints the integer | adds a space after it |
+| `-7 / 2` and `-7 % 2` | `-4` and `1` | `-3` and `-1` |
+| `7 / 0` | `0` | asks the user for a value |
+| `7 % 0` | `7` | undefined in C |
+| `g` outside the playfield | wraps around | pushes `0` |
+| `p` outside the playfield | wraps around | does nothing |
+| `&` at end of input, or not at a number | pushes `0` | pushes `-1` |
+| `~` at end of input | pushes `0` | pushes `-1` |
+| Large integers | unbounded | limited to a C `long` |
+| Lines over 80 characters | widen the playfield | are cut off |
+
+Programs that read until `~` gives `-1` therefore do not stop here; test for `0`
+instead. To run the comparison yourself (it downloads and compiles `bef`):
+
+```bash
+lake build befunge
+conformance/fetch_bef.sh /tmp/bef
+conformance/compare.py --bef /tmp/bef/bef
+```
 
 The playfield is held in an array for speed.
 [`stepChoice_grid_ofArray`](LeanFunge/Theory/ArrayGrid.lean) proves that this array
@@ -176,7 +200,8 @@ unspecified; LeanFunge makes the following choices, all documented in
 - **Toroidal playfield**: coordinates are reduced modulo the playfield size on
   every access, so the playfield is a torus. The pointer is likewise reduced on
   every move, so it never leaves the grid. Negative `p`/`g` coordinates wrap
-  too: `-1` is the last column or row.
+  too: `-1` is the last column or row. The specification calls the playfield a
+  torus but does not say what an out-of-range `p` or `g` does.
 - **Stack underflow**: popping an empty stack yields `0`, and a binary
   operation on a short stack fills its missing operands with `0`.
 - **Division by zero**: `/` by zero pushes `0`, while `%` by zero pushes the

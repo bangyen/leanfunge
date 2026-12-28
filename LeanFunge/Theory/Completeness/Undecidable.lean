@@ -7,33 +7,37 @@ import LeanFunge.Theory.Completeness.Encodable
 import LeanFunge.Theory.Completeness.LayoutBoot
 import LeanFunge.Theory.Completeness.LayoutRows
 import LeanFunge.Theory.Completeness.LayoutSimulationNormalize
+import LeanFunge.Theory.Completeness.Minsky
 import LeanFunge.Theory.Completeness.PrimrecLayout
 import Mathlib.Computability.Halting
 
 /-!
 # Undecidability of Befunge-93 Halting
 
-The halting of Befunge-93 programs is undecidable, *conditional* on the
-classical undecidability of two-counter machine halting. That last fact is the
-one piece this development does not prove: mathlib has no counter-machine
-model, so the gap is a reduction from `Turing.ToPartrec.Code` to two-counter
-machines — Minsky's theorem, a separate project (see `UNDECIDABILITY.md`).
+The halting of Befunge-93 programs is undecidable, and at least as hard as every
+recursively enumerable predicate. `Minsky` proves both for two-counter machines,
+and the compiler from two-counter machines to Befunge carries them over. Nothing
+is assumed (see `UNDECIDABILITY.md`).
 
-Everything else is machine-checked here. The statement is phrased over program
-*text* rather than over interpreter states: `Grid` stores its cells as a
+The statements are phrased over program *text* rather than over interpreter
+states: `Grid` stores its cells as a
 function `ℕ → ℕ → Char`, which is not `Primcodable`, so no predicate over grids
 can be the domain of a `ComputablePred` at all.
 
 ## Main definitions
 
 * `compile`: The compiled playfield of a machine, as text.
+* `befungeHalts`: Whether a program, given as text, halts.
 
 ## Theorems
 
 * `compile_halts_iff`: Halting of the compiled text is halting of the machine.
 * `computable_compile`: The compiler is computable.
-* `befunge_undecidable_of_twoCounter`: If two-counter halting is undecidable,
-  so is Befunge-93 halting.
+* `twoCounter_reduces_to_befunge`: Two-counter halting reduces to Befunge-93
+  halting.
+* `befunge_halting_hard`: Every recursively enumerable predicate reduces to
+  Befunge-93 halting.
+* `befunge_undecidable`: Befunge-93 halting is undecidable.
 -/
 
 namespace LeanFunge
@@ -72,26 +76,26 @@ theorem computable_compile : Computable compile :=
     (Primrec.pair (primrec_playfieldHeight.comp primrec_normalize)
       (primrec_playfieldRowsOf.comp primrec_normalize))).to_comp
 
-/-- **Befunge-93 halting is undecidable**, given the classical undecidability
-    of two-counter machine halting.
+/-- Whether a Befunge-93 program halts from the origin with no input. The program
+    is a width, a height, and rows of text. -/
+def befungeHalts (p : ℕ × ℕ × List (List Char)) : Prop :=
+  halts (State.init (Grid.ofRows p.1 p.2.1 p.2.2))
 
-    The reduction: a decider for Befunge halting, composed with the compiler,
-    would decide two-counter halting. -/
-theorem befunge_undecidable_of_twoCounter
-    (h2cm : ¬ ComputablePred
-      (fun prog : CMProgram => CMInstr.halts prog (CMInstr.startCM 0 0))) :
-    ¬ ComputablePred (fun p : ℕ × ℕ × List (List Char) =>
-        halts (State.init (Grid.ofRows p.1 p.2.1 p.2.2))) := by
-  intro hdec
-  refine h2cm ?_
-  obtain ⟨hdp, hcp⟩ := hdec
-  have hcomp : Computable
-      (fun prog : CMProgram => decide (halts (State.init
-        (Grid.ofRows (compile prog).1 (compile prog).2.1 (compile prog).2.2)))) :=
-    hcp.comp computable_compile
-  refine ⟨fun prog => decidable_of_iff _ (compile_halts_iff prog), ?_⟩
-  refine hcomp.of_eq (fun prog => ?_)
-  exact decide_eq_decide.mpr (compile_halts_iff prog)
+/-- Two-counter halting reduces to Befunge-93 halting. -/
+theorem twoCounter_reduces_to_befunge :
+    (fun prog : CMProgram => CMInstr.halts prog (CMInstr.startCM 0 0)) ≤₀ befungeHalts :=
+  ⟨compile, computable_compile, fun prog => (compile_halts_iff prog).symm⟩
+
+/-- **Befunge-93 halting is as hard as any recursively enumerable predicate**:
+    each one reduces to it. -/
+theorem befunge_halting_hard {α : Type*} [Primcodable α] {P : α → Prop} (hP : REPred P) :
+    P ≤₀ befungeHalts :=
+  (twoCounter_halting_hard hP).trans twoCounter_reduces_to_befunge
+
+/-- **Befunge-93 halting is undecidable.** -/
+theorem befunge_undecidable : ¬ ComputablePred befungeHalts := fun h =>
+  twoCounter_undecidable
+    (ComputablePred.computable_of_manyOneReducible twoCounter_reduces_to_befunge h)
 
 end Completeness
 

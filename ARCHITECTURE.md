@@ -276,10 +276,14 @@ project convention that `Core` files contain only definitions.
   `boot_halts_iff` follows. `Encodable.lean` gives the `Primcodable` instances
   the domain needs, including one for `Char`, which mathlib lacks.
   `PrimrecLayout.lean` proves the compiler primitive recursive, and
-  `Undecidable.lean` assembles the reduction: if two-counter halting is
-  undecidable then so is Befunge-93 halting
-  (`befunge_undecidable_of_twoCounter`). The two-counter fact itself stays
-  external — see `UNDECIDABILITY.md`.
+  `Undecidable.lean` assembles the reduction from two-counter halting.
+  Two-counter halting is itself handled by three modules: `LoopProgram.lean`
+  writes a structured loop program for every primitive recursive function,
+  `LoopCompile.lean` compiles loop programs to two counters by keeping the
+  registers as exponents of primes, and `Minsky.lean` searches for a halting
+  time with one such machine, giving `twoCounter_halting_hard`. Together they
+  prove `befunge_halting_hard` and `befunge_undecidable` with nothing assumed —
+  see `UNDECIDABILITY.md`.
 
 ## Verified Example Programs
 

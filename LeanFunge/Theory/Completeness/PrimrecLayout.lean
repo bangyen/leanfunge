@@ -33,6 +33,7 @@ forms, since a `Primrec` argument cannot follow the recursion itself.
 
 ## Theorems
 
+* `primrec_columnCells`: The cells of a fixed one-column program.
 * `primrec_blockWidth`, `primrec_blockHeight`: The per-instruction geometry.
 * `primrec_counterDigit`: The counter digit character.
 * `primrec_playfieldRowsOf`: The generated playfield as text.
@@ -68,7 +69,7 @@ namespace LeanFunge
 
 namespace Completeness
 
-variable {push : Char}
+variable {boot : List Char}
 
 open Primrec
 
@@ -91,13 +92,13 @@ theorem primrec_blockWidth : Primrec blockWidth := by
 theorem primrec_blockHeight : Primrec blockHeight := by
   have h : blockHeight = (fun i : CMInstr =>
       Sum.elim (fun _ => 2)
-        (Sum.elim (fun _ => 5) (Sum.elim (fun _ => 2) (fun _ => 2)))
+        (Sum.elim (fun _ => 5) (Sum.elim (fun _ => 2) (fun _ => 80)))
         (CMInstr.equivSum i)) := by
     funext i; cases i <;> rfl
   rw [h]
   refine Primrec.sumCasesOn (Primrec.of_equiv (α := InstrSum)) (const 2).to₂ ?_
   refine Primrec₂.mk (Primrec.sumCasesOn snd (const 5).to₂ ?_)
-  exact Primrec₂.mk (Primrec.sumCasesOn snd (const 2).to₂ (const 2).to₂)
+  exact Primrec₂.mk (Primrec.sumCasesOn snd (const 2).to₂ (const 80).to₂)
 
 /-- Reading the instruction at an index. -/
 theorem primrec_instrAt : Primrec₂ (fun prog : CMProgram => fun i : ℕ =>
@@ -244,8 +245,7 @@ theorem blockCellList_cases (prog : CMProgram) (i : ℕ) :
          ((entryColumn prog i + 1, blockRow prog i), '^')]
           ++ corridorCells prog i (prog.getD i .halt).target
       else
-        [((entryColumn prog i, blockRow prog i), '.'),
-         ((entryColumn prog i, blockRow prog i + 1), '@')]) := by
+        columnCells (entryColumn prog i) (blockRow prog i) haltColumn) := by
   unfold blockCellList
   cases hget : prog.getD i .halt <;>
     simp only [↓Char.isValue, List.cons_append, List.nil_append, CMInstr.isInc,
@@ -329,6 +329,15 @@ private theorem cell_at {α : Type} [Primcodable α]
   Primrec.pair (Primrec.pair (Primrec.nat_add.comp hD (Primrec.const dx))
     (Primrec.nat_add.comp hY (Primrec.const dy))) hch
 
+/-- The cells of a fixed one-column program, wherever it is placed. -/
+theorem primrec_columnCells {α : Type} [Primcodable α] (cells : List Char)
+    {D Y : α → ℕ} (hD : Primrec D) (hY : Primrec Y) :
+    Primrec (fun a : α => columnCells (D a) (Y a) cells) :=
+  Primrec.list_map (Primrec.const cells.zipIdx)
+    (Primrec₂.mk (Primrec.pair (Primrec.pair (hD.comp Primrec.fst)
+      (Primrec.nat_add.comp (hY.comp Primrec.fst) (Primrec.snd.comp Primrec.snd)))
+      (Primrec.fst.comp Primrec.snd)))
+
 /-- The cells of a block. The four branches are dispatched on the encoded
     instruction; each is a literal list of positioned characters. -/
 theorem primrec_blockCellList :
@@ -374,16 +383,12 @@ theorem primrec_blockCellList :
     exact Primrec.list_cons.comp (cell_at hD hY (Primrec.const '>') 0 0)
       (Primrec.list_cons.comp (cell_at hD hY (Primrec.const '^') 1 0)
         (Primrec.const []))
-  · exact Primrec.list_cons.comp (cell_at hD hY (Primrec.const '.') 0 0)
-      (Primrec.list_cons.comp (cell_at hD hY (Primrec.const '@') 0 1)
-        (Primrec.const []))
+  · exact primrec_columnCells haltColumn hD hY
 
 /-- The boot prelude's cells. -/
-theorem primrec_bootCells : Primrec (bootCells push) := by
+theorem primrec_bootCells : Primrec (bootCells boot) := by
   refine Primrec.of_eq ?_ (fun prog => rfl)
-  refine Primrec.list_cons.comp
-    (Primrec.pair (Primrec.pair (Primrec.const 0) (Primrec.const 0))
-      (Primrec.const push)) ?_
+  refine Primrec.list_append.comp (Primrec.const (columnCells 0 0 boot)) ?_
   exact Primrec.list_cons.comp
     (Primrec.pair (Primrec.pair (primrec_entryColumn.comp
       (Primrec.pair Primrec.id (Primrec.const 0))) (Primrec.const 0))
@@ -391,7 +396,7 @@ theorem primrec_bootCells : Primrec (bootCells push) := by
     (Primrec.const [])
 
 /-- Every placed cell of the playfield. -/
-theorem primrec_playfieldCells : Primrec (playfieldCells push) := by
+theorem primrec_playfieldCells : Primrec (playfieldCells boot) := by
   refine Primrec.of_eq ?_ (fun prog => rfl)
   refine Primrec.list_append.comp primrec_bootCells ?_
   refine Primrec.list_flatMap (Primrec.list_range.comp Primrec.list_length) ?_
@@ -430,7 +435,7 @@ theorem primrec_lastCellAt :
   · exact Primrec.fst.comp Primrec.snd
 
 /-- The playfield as text: a nested map over the row and column ranges. -/
-theorem primrec_playfieldRowsOf : Primrec (playfieldRowsOf push) := by
+theorem primrec_playfieldRowsOf : Primrec (playfieldRowsOf boot) := by
   refine Primrec.of_eq ?_ (fun prog => rfl)
   refine Primrec.list_map (Primrec.list_range.comp primrec_playfieldHeight) ?_
   refine Primrec₂.mk ?_

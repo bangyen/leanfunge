@@ -68,7 +68,7 @@ namespace LeanFunge
 
 namespace Completeness
 
-variable {push : Char}
+variable {boot : List Char}
 
 /-- The column width of an instruction's block: `inc` occupies three columns
     (data plus the fall-through `v`), `decz` five (data, the branch, and the
@@ -85,12 +85,23 @@ def counterDigit (c : Fin 2) : Char := if c = 0 then '2' else '3'
 
 /-- The row height of an instruction's block: `decz` needs room for the
     decrement cells and the jog back to the entry column, the others one row
-    plus a gap. -/
+    plus a gap. A `halt` block holds the column that prints the result. -/
 def blockHeight : CMInstr → ℕ
   | .inc _ => 2
   | .decz _ _ => 5
   | .jump _ => 2
-  | .halt => 2
+  | .halt => 80
+
+/-- The cells of a one-column program at column `D`, starting on row `y`. -/
+def columnCells (D y : ℕ) (cells : List Char) : List ((ℕ × ℕ) × Char) :=
+  cells.zipIdx.map fun p => ((D, y + p.2), p.1)
+
+/-- The column of a `halt` block, run downwards. It takes a base-2 logarithm of
+    the stack value, then a base-3 logarithm of that, prints the result, and
+    stops. In a loop body every instruction is followed by `# `, so that the way
+    back up skips it. -/
+def haltColumn : List Char :=
+  "0\\v2# /# \\# 1# +# \\# :# |$1-0\\v3# /# \\# 1# +# \\# :# |$1-.@".toList
 
 /-- The entry column of block `i`: the sum of the widths of the preceding
     blocks. -/
@@ -237,22 +248,22 @@ def blockCellList (prog : CMProgram) (i : ℕ) : List ((ℕ × ℕ) × Char) :=
                  ((D + 4, y), '|'), ((D + 4, y + 1), counterDigit c), ((D + 4, y + 2), '/'),
                  ((D + 4, y + 3), '>'), ((D + 5, y + 3), 'v')] ++ corridorCells prog i k
   | .jump k => [((D, y), '>'), ((D + 1, y), '^')] ++ corridorCells prog i k
-  | .halt => [((D, y), '.'), ((D, y + 1), '@')]
+  | .halt => columnCells D y haltColumn
 
-/-- The boot prelude: a cell that pushes the encoded start state, and a turn
-    down into block 0's entry column. The first cell is `1` to start with both
-    counters at zero, or `&` to read the start state from the input. -/
-def bootCells (push : Char) (prog : CMProgram) : List ((ℕ × ℕ) × Char) :=
-  [((0, 0), push), ((entryColumn prog 0, 0), 'v')]
+/-- The boot prelude: a program in column zero that leaves the encoded start
+    state on the stack, and a turn down into block 0's entry column. The program
+    is just `1` to start with both counters at zero. -/
+def bootCells (boot : List Char) (prog : CMProgram) : List ((ℕ × ℕ) × Char) :=
+  columnCells 0 0 boot ++ [((entryColumn prog 0, 0), 'v')]
 
 /-- Generate the playfield of a program: place every block's cells over the
     all-space grid. -/
-def playfieldOf (push : Char) (prog : CMProgram) :
+def playfieldOf (boot : List Char) (prog : CMProgram) :
     Grid (playfieldWidth prog) (playfieldHeight prog) :=
   ((List.range prog.length).foldl
     (fun g i => (blockCellList prog i).foldl
       (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g))
-    ((bootCells push prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
+    ((bootCells boot prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
       (Grid.space (playfieldWidth prog) (playfieldHeight prog)))
 
 /-- A concrete program for the placement check. -/
@@ -260,19 +271,19 @@ def layoutProgram : CMProgram :=
   [.inc 1, .decz 0 3, .inc 0, .halt]
 
 /-- The generated playfield places the first entry. -/
-theorem layout_entry : (playfieldOf '1' layoutProgram).get 1 4 = '>' := by
+theorem layout_entry : (playfieldOf ['1'] layoutProgram).get 1 4 = '>' := by
   decide
 
 /-- The generated playfield places the branch cell. -/
-theorem layout_decz_branch : (playfieldOf '1' layoutProgram).get 8 6 = '|' := by
+theorem layout_decz_branch : (playfieldOf ['1'] layoutProgram).get 8 6 = '|' := by
   decide
 
 /-- The generated playfield places the decrement jog. -/
-theorem layout_jog : (playfieldOf '1' layoutProgram).get 9 9 = 'v' := by
+theorem layout_jog : (playfieldOf ['1'] layoutProgram).get 9 9 = 'v' := by
   decide
 
 /-- The generated playfield places the halt. -/
-theorem layout_halt : (playfieldOf '1' layoutProgram).get 12 14 = '@' := by
+theorem layout_halt : (playfieldOf ['1'] layoutProgram).get 12 13 = '0' := by
   decide
 
 end Completeness

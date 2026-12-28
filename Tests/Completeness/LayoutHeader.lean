@@ -15,7 +15,7 @@ open LeanFunge
 open LeanFunge.Completeness
 
 /-- The transfer program's decz block places a `>` turn on its header row. -/
-example : (playfieldOf '1' layoutProgram).get 8 1 = '>' := by
+example : (playfieldOf ['1'] layoutProgram).get 8 1 = '>' := by
   have ht : ∀ c : Fin 2, ∀ k : ℕ,
       (layoutProgram.getD 1 .halt = .decz c k ∨ layoutProgram.getD 1 .halt = .jump k) →
         k < layoutProgram.length := by
@@ -38,7 +38,7 @@ example : (playfieldOf '1' layoutProgram).get 8 1 = '>' := by
         exact h01 h0
       · change (CMInstr.decz 0 3) = (CMInstr.jump k) at hk
         cases hk
-  have h := playfield_header_get (push := '1') layoutProgram 8 1 (by decide) ht (by decide)
-  exact (h (by decide)).trans (by decide)
+  have h := playfield_header_get (boot := ['1']) layoutProgram 8 1 (by decide) ht (by decide)
+  exact (h (by decide) (by decide)).trans (by decide)
 
 end LeanFunge.Tests

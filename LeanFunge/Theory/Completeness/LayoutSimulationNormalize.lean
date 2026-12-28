@@ -534,7 +534,8 @@ theorem universal_simulation (prog : CMProgram) (s₀ : CMState) (hs₀ : s₀.p
     have hstack : (run m (playfieldStart (normalize prog) s₀)).map (fun s => s.stack)
         = (CMInstr.run (normalize prog) n s₀).map (fun s => [encodeState s]) := by
       have hproj := congrArg (fun o : Option ((ℕ × ℕ) × List Int) => o.map (fun t => t.2)) hmap
-      simpa only [Option.map_map] using hproj
+      rw [Option.map_map, Option.map_map] at hproj
+      exact hproj
     rw [hstack]
     exact normalize_run_encode prog s₀ n
 

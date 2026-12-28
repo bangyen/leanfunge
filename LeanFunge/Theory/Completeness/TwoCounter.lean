@@ -122,12 +122,12 @@ def startCM (c1 c2 : ℕ) : CMState :=
 /-- Writing a counter then reading it back recovers the written value. -/
 theorem read_write (c : Fin 2) (v : ℕ) (s : CMState) :
     read c (write c v s) = v := by
-  by_cases h : c.val = 0 <;> simp only [read, write, h, if_true, if_false]
+  by_cases h : c.val = 0 <;> simp only [read, write, h, ite_true, ite_false]
 
 /-- Reading a counter then writing it back is the identity on the counters. -/
 theorem write_read (c : Fin 2) (s : CMState) :
     write c (read c s) s = s := by
-  by_cases h : c.val = 0 <;> simp only [read, write, h, if_true, if_false]
+  by_cases h : c.val = 0 <;> simp only [read, write, h, ite_true, ite_false]
 
 /-- Running zero steps returns the initial state. -/
 theorem run_zero (prog : CMProgram) (s : CMState) : run prog 0 s = some s :=
@@ -148,13 +148,13 @@ theorem step_inc (prog : CMProgram) (s : CMState) (c : Fin 2)
 theorem step_decz_zero (prog : CMProgram) (s : CMState) (c : Fin 2) (k : ℕ)
     (hget : instrAt prog s.pc = .decz c k) (hzero : read c s = 0) :
     step prog s = some { s with pc := k } := by
-  simp only [step, hget, hzero, if_true]
+  simp only [step, hget, hzero, ite_true]
 
 /-- `decz` decrements and advances when the counter is nonzero. -/
 theorem step_decz_nonzero (prog : CMProgram) (s : CMState) (c : Fin 2) (k : ℕ)
     (hget : instrAt prog s.pc = .decz c k) (hpos : read c s ≠ 0) :
     step prog s = some { (decCounter c s) with pc := s.pc + 1 } := by
-  simp only [step, hget, hpos, if_false]
+  simp only [step, hget, hpos, ite_false]
 
 /-- `jump` moves the pc to its target. -/
 theorem step_jump (prog : CMProgram) (s : CMState) (k : ℕ)

@@ -39,6 +39,6 @@ example : (playfieldOf layoutProgram).get 8 1 = '>' := by
       · change (CMInstr.decz 0 3) = (CMInstr.jump k) at hk
         cases hk
   have h := playfield_header_get layoutProgram 8 1 (by decide) ht (by decide)
-  simpa only [h, corridorRowAt] using (by decide : corridorRowAt layoutProgram 8 1 = '>')
+  exact (h (by decide)).trans (by decide)
 
 end LeanFunge.Tests

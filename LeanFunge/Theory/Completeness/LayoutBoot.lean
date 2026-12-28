@@ -201,8 +201,9 @@ theorem boot_run (prog : CMProgram) (hne : prog ≠ []) (hwp : wellPlaced prog) 
             Nat.mod_eq_of_lt (by omega : (1:ℕ) < playfieldHeight prog)] using hstep
         rw [hpos]
         have hlt : 1 + k < blockRow prog 0 := by rw [hbr0]; omega
-        simpa only [he0] using
-          corridorDown_cell prog 0 hlen hwell (1 + k) hlt)
+        have hcell := corridorDown_cell prog 0 hlen hwell (1 + k) hlt
+        rw [he0] at hcell
+        exact hcell)
     rw [hrun]
     congr 1
     have hpos : runPos (playfieldWidth prog) (playfieldHeight prog) (prog.length - 1) .down

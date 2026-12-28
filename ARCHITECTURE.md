@@ -284,8 +284,10 @@ project convention that `Core` files contain only definitions.
   time with one such machine, giving `twoCounter_halting_hard`. Together they
   prove `befunge_halting_hard` and `befunge_undecidable` with nothing assumed.
   `Universal.lean` puts `&` in the boot cell instead of `1`, and gets a single
-  playfield whose halting on its input is undecidable — see
-  `UNDECIDABILITY.md`.
+  playfield whose halting on its input is undecidable. `PrimrecData.lean` and
+  `PrimrecStep.lean` prove a step of the interpreter primitive recursive, and
+  `Enumerable.lean` concludes that halting is recursively enumerable, so
+  complete — see `UNDECIDABILITY.md`.
 
 ## Verified Example Programs
 

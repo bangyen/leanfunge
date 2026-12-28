@@ -163,10 +163,10 @@ The implementation is organized into `Core` (definitions), `Theory`
   `HelloWorld`, `Arithmetic`, `Trampoline`, `PutGet`, `Countdown`, `Factorial`,
   `Input`, `DecimalOutput`, `SelfMod`, `Quine`, `Echo`, `Wrap`, and the
   nondeterministic `Random`.
-- **A program proved for every input** (`Examples.FactorialInput`): a two-line
-  program that reads `n` and prints `n!`. `factorialInput_output` and
-  `factorialInput_halts` hold for all natural numbers `n`, by induction over its
-  two loops, and give its exact running time of `18 * n + 16` steps.
+- **Programs proved for every input**: `Examples.FactorialInput` reads `n` and
+  prints `n!`, and `Examples.PrintDecimal` reads `n` and prints its digits one
+  character at a time. Both are two lines long. Their output and exact running
+  time are proved for all natural numbers `n`, by induction over their loops.
 
 ## Scope & Limitations
 
@@ -234,7 +234,7 @@ unspecified; LeanFunge makes the following choices, all documented in
   for concrete inputs only, and does not hold for every number. The program
   keeps its value in a playfield cell, which holds a character, so numbers that
   are not character codes are read as `0`: `55296` prints `0` (`large_output`).
-  `FactorialInput` avoids this by staying on the stack. The `.` output encoding's
+  `PrintDecimal` does the same job for every number by staying on the stack. The `.` output encoding's
   round-trip (`parseInt_formatInt`) is fully generic.
 - Every verified example *except* `Random` is deterministic; the
   nondeterminism of `?` is captured by the transition relation rather than by

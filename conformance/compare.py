@@ -67,6 +67,8 @@ AGREE = [
     ("countdown", "9>:.1-:v\n ^    _@", ""),
     ("factorial", "&>:1-:v v *_$.@\n ^    _$>\\:^", "7"),
     ("verified factorial", "&>:  v v *_$.@\n ^-1:_!>\\:^", "20"),
+    ("verified decimal", "&>:55+%68*+\\55+/:v\n ^               _$>:#,_@", "1114112"),
+    ("verified decimal of zero", "&>:55+%68*+\\55+/:v\n ^               _$>:#,_@", "0"),
     ("verified factorial of zero", "&>:  v v *_$.@\n ^-1:_!>\\:^", "0"),
     ("quine", "01->1# +# :# 0# g# ,# :# 5# 8# *# 4# +# -# _@", ""),
 ]

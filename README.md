@@ -163,6 +163,10 @@ The implementation is organized into `Core` (definitions), `Theory`
   `HelloWorld`, `Arithmetic`, `Trampoline`, `PutGet`, `Countdown`, `Factorial`,
   `Input`, `DecimalOutput`, `SelfMod`, `Quine`, `Echo`, `Wrap`, and the
   nondeterministic `Random`.
+- **A program proved for every input** (`Examples.FactorialInput`): a two-line
+  program that reads `n` and prints `n!`. `factorialInput_output` and
+  `factorialInput_halts` hold for all natural numbers `n`, by induction over its
+  two loops, and give its exact running time of `18 * n + 16` steps.
 
 ## Scope & Limitations
 

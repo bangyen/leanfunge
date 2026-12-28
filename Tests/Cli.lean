@@ -5,6 +5,7 @@ Authors: Bangyen Pham
 -/
 import Lean.Elab.Command
 import LeanFunge.Cli
+import LeanFunge.Examples.FactorialInput
 
 /-!
 # Command-Line Interpreter Tests
@@ -75,6 +76,15 @@ run_cmd expectOutput "&.@" "\n \n" "0"
 
 -- It leaves the line break after the number for `~`.
 run_cmd expectOutput "&~~,,.@" "1\nx" "x\n1"
+
+-- The command loads the verified factorial program at the size it is proved for.
+example : gridWidth Examples.factorialInputRows = 80 ∧
+    gridHeight Examples.factorialInputRows = 25 := by
+  decide
+
+run_cmd do
+  for n in [0, 1, 2, 5, 25] do
+    expectOutput "&>:  v v *_$.@\n ^-1:_!>\\:^" (toString n) (toString n.factorial)
 
 -- Characters in string mode are data, so `&` and `~` there read no input.
 run_cmd expectOutput "\"~&\",,@" "unused" "&~"

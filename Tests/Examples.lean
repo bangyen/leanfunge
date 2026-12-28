@@ -52,6 +52,17 @@ example : (run 133 factorialState).map (fun s => s.stack) = some [6] :=
 example : run 134 factorialState = none :=
   factorial_halts
 
+example (n : ℕ) :
+    (run (18 * n + 15) (factorialInputState n)).map (fun s => s.output)
+      = some (toString n.factorial) :=
+  factorialInput_output n
+
+example (n : ℕ) : run (18 * n + 16) (factorialInputState n) = none :=
+  factorialInput_halts n
+
+example (n : ℕ) : halts (factorialInputState n) :=
+  halts_of_run_eq_none _ (factorialInput_halts n)
+
 example : (run 4 inputState).map (fun s => s.output) = some "7" :=
   input_output
 

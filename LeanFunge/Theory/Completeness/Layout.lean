@@ -226,7 +226,8 @@ def corridorCells (prog : CMProgram) (i k : ℕ) : List ((ℕ × ℕ) × Char) :
   let turn := if Dk ≥ C then '>' else '<'
   [((C, i), turn), ((Dk, i), 'v')]
 
-/-- The cells of block `i`, positioned by the entry column and block row. -/
+/-- The cells of block `i`, positioned by the entry column and block row. A
+    `halt` block prints the stack value and stops. -/
 def blockCellList (prog : CMProgram) (i : ℕ) : List ((ℕ × ℕ) × Char) :=
   let D := entryColumn prog i
   let y := blockRow prog i
@@ -236,7 +237,7 @@ def blockCellList (prog : CMProgram) (i : ℕ) : List ((ℕ × ℕ) × Char) :=
                  ((D + 4, y), '|'), ((D + 4, y + 1), counterDigit c), ((D + 4, y + 2), '/'),
                  ((D + 4, y + 3), '>'), ((D + 5, y + 3), 'v')] ++ corridorCells prog i k
   | .jump k => [((D, y), '>'), ((D + 1, y), '^')] ++ corridorCells prog i k
-  | .halt => [((D, y), '>'), ((D + 1, y), '@')]
+  | .halt => [((D, y), '.'), ((D, y + 1), '@')]
 
 /-- The boot prelude: a cell that pushes the encoded start state, and a turn
     down into block 0's entry column. The first cell is `1` to start with both
@@ -271,7 +272,7 @@ theorem layout_jog : (playfieldOf '1' layoutProgram).get 9 9 = 'v' := by
   decide
 
 /-- The generated playfield places the halt. -/
-theorem layout_halt : (playfieldOf '1' layoutProgram).get 13 13 = '@' := by
+theorem layout_halt : (playfieldOf '1' layoutProgram).get 12 14 = '@' := by
   decide
 
 end Completeness

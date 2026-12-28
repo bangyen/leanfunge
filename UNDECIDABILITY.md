@@ -147,7 +147,7 @@ The steps are:
 | :--- | :--- |
 | `LoopProgram` | every primitive recursive function has a loop program (`computes_of_primrec'`) |
 | `LoopCompile` | loop programs run correctly on two counters (`reaches_loopCode`) |
-| `Minsky` | the search machine halts exactly when a zero exists (`searchMachine_halts_iff`), hence `twoCounter_halting_hard` |
+| `Minsky` | the search halts exactly when a zero exists (`eval_searchProgram`, `searchCode_not_halts`), hence `twoCounter_halting_hard` |
 
 `LoopProgram` uses mathlib's `Nat.Primrec'`, whose functions take vectors, so no
 pairing function has to be computed. Each program leaves its inputs alone and
@@ -161,7 +161,8 @@ does not divide, the remainder is added back and the loop ends.
 ## 6. One universal program
 
 `exists_befunge_program` gives every partial recursive function a Befunge
-program that halts exactly where the function is defined. Applied to mathlib's
+program that halts exactly where the function is defined, and prints its value.
+Applied to mathlib's
 universal function `Code.eval`, it gives a universal program.
 
 Two pieces already described are reused. The search code of section 5 works
@@ -170,7 +171,12 @@ input in the first counter (`exists_fixed_twoCounter`). The first cell of the
 boot prelude is a parameter of the layout, so it can be `&` instead of `1`
 (`boot_input_halts_iff`).
 
-The input `n` is given as `2 ^ 3 ^ n`: a register is an exponent of its prime,
+For the value, a second loop program computes it once the search has succeeded,
+and clears the other registers (`eval_outputProgram`). The `halt` block prints
+the encoded counters before it stops.
+
+The input `n` is given as `2 ^ 3 ^ n`, and the value is printed the same way: a
+register is an exponent of its prime,
 and a counter is an exponent on the stack. The programs are shown to exist and
 are not printed out. They could be, but the counters would grow far too fast for
 running them to be practical.

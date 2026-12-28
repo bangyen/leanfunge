@@ -113,7 +113,7 @@ def blockBodyCells (instr : CMInstr) (D y : ℕ) : List ((ℕ × ℕ) × Char) :
                  ((D + 4, y), '|'), ((D + 4, y + 1), counterDigit c), ((D + 4, y + 2), '/'),
                  ((D + 4, y + 3), '>'), ((D + 5, y + 3), 'v')]
   | .jump _ => [((D, y), '>'), ((D + 1, y), '^')]
-  | .halt => [((D, y), '>'), ((D + 1, y), '@')]
+  | .halt => [((D, y), '.'), ((D, y + 1), '@')]
 
 /-- The block body cell at an offset, or a space. -/
 def blockBodyAt (instr : CMInstr) (dx dy : ℕ) : Char :=
@@ -137,8 +137,8 @@ def blockBodyAt (instr : CMInstr) (dx dy : ℕ) : Char :=
       if dx = 0 ∧ dy = 0 then '>' else
       if dx = 1 ∧ dy = 0 then '^' else ' '
   | .halt =>
-      if dx = 0 ∧ dy = 0 then '>' else
-      if dx = 1 ∧ dy = 0 then '@' else ' '
+      if dx = 0 ∧ dy = 0 then '.' else
+      if dx = 0 ∧ dy = 1 then '@' else ' '
 
 /-- The corridor cells of block `i`'s jump edge, or none. -/
 def blockCorridorCells (prog : CMProgram) (i : ℕ) (instr : CMInstr) : List ((ℕ × ℕ) × Char) :=
@@ -525,8 +525,7 @@ theorem lastCellAt_body {w h : ℕ} (instr : CMInstr) (D y dx dy : ℕ)
           blockBodyCells, blockBodyAt, lastCellAt, hmodx, hmody, h0y, hD,
           add_zero, ↓Char.isValue, List.foldl_cons, and_self, ↓reduceIte, Nat.one_le_ofNat,
           Nat.add_eq_left, one_ne_zero, and_true, List.foldl_nil, Nat.one_lt_ofNat, Nat.left_eq_add,
-          and_false, zero_ne_one, Nat.add_left_cancel_iff, le_refl, OfNat.ofNat_ne_zero,
-          OfNat.one_ne_ofNat, OfNat.ofNat_ne_one]
+          and_false, zero_ne_one, le_refl, OfNat.ofNat_ne_zero]
 
 /-- A block after `i` does not touch a cell in block `i`'s row range. -/
 theorem lastCellAt_block_after (prog : CMProgram) (i j dx dy : ℕ) (hij : i < j)

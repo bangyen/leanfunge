@@ -59,6 +59,7 @@ machine's encoded run and halts whenever the machine does.
 
   does.
 
+* `normalize_run_last`: The normalized program halts with the same counters.
 * `universal_simulation`: Every two-counter machine has a simulating playfield.
 
 -/
@@ -506,6 +507,20 @@ theorem normalize_halts_iff (prog : CMProgram) (s₀ : CMState) :
           rw [hnormmap] at hm
           cases hm
     exact ⟨n, hrun⟩
+
+/-- The normalized program halts with the same counters as the original. -/
+theorem normalize_run_last (prog : CMProgram) (s₀ : CMState) {n : ℕ} {t : CMState}
+    (hrun : CMInstr.run prog n s₀ = some t) (hstep : CMInstr.step prog t = none) :
+    ∃ t', CMInstr.run (normalize prog) n s₀ = some t' ∧
+      CMInstr.step (normalize prog) t' = none ∧ encodeState t' = encodeState t := by
+  have hlast := normalize_run_encode prog s₀ n
+  rw [hrun, Option.map_some, Option.map_eq_some_iff] at hlast
+  obtain ⟨t', ht', henc⟩ := hlast
+  refine ⟨t', ht', ?_, (List.cons.inj henc).1⟩
+  have hnext := normalize_run_encode prog s₀ (n + 1)
+  rw [CMInstr.run_succ, CMInstr.run_succ, hrun, ht', Option.bind_some, Option.bind_some, hstep,
+    Option.map_none, Option.map_eq_none_iff] at hnext
+  exact hnext
 
 /-- Every two-counter machine has a simulating playfield. -/
 theorem universal_simulation (prog : CMProgram) (s₀ : CMState) (hs₀ : s₀.pc < prog.length) :

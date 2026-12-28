@@ -42,7 +42,7 @@ example : (playfieldOf '1' layoutProgram).get 8 6 = '|' :=
 example : (playfieldOf '1' layoutProgram).get 9 9 = 'v' :=
   layout_jog
 
-example : (playfieldOf '1' layoutProgram).get 13 13 = '@' :=
+example : (playfieldOf '1' layoutProgram).get 12 14 = '@' :=
   layout_halt
 
 end LeanFunge.Tests

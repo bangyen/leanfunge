@@ -238,7 +238,8 @@ project convention that `Core` files contain only definitions.
   fall-through column, a `decz` block tests the remainder at the branch cell
   and either divides the value and falls through (counter positive) or sends
   the pointer up its corridor column (counter zero), a `jump` block sends the
-  pointer up its corridor column, and `halt` stops the machine.
+  pointer up its corridor column, and `halt` prints the result and stops the
+  machine.
   `LayoutRouting.lean` proves the generic fall-through drop: the bottom-right
   corner of a block's body is a space, and one step down from a block's
   bottom row lands the pointer on the next block's entry, the block lookup at
@@ -270,8 +271,9 @@ project convention that `Core` files contain only definitions.
   than through a bisimulation layer. `LayoutBoot.lean` closes the remaining
   gap between `State.init` (origin, facing right, empty stack) and
   `playfieldStart` (a block entry, facing down, carrying the encoded state):
-  `entryColumn` is re-based to leave column zero free, and a two-cell prelude
-  on row zero pushes `1 = encodeState (startCM 0 0)` and turns the pointer down
+  `entryColumn` is re-based to leave column zero free for a boot program. The
+  shortest is a `1`, which pushes `encodeState (startCM 0 0)`. A `v` beside it
+  turns the pointer down
   into the shared descent, so `boot_run` lands exactly on `playfieldStart` and
   `boot_halts_iff` follows. `Encodable.lean` gives the `Primcodable` instances
   the domain needs, including one for `Char`, which mathlib lacks.
@@ -283,10 +285,12 @@ project convention that `Core` files contain only definitions.
   registers as exponents of primes, and `Minsky.lean` searches for a halting
   time with one such machine, giving `twoCounter_halting_hard`. Together they
   prove `befunge_halting_hard` and `befunge_undecidable` with nothing assumed.
-  `Universal.lean` puts `&` in the boot cell instead of `1`, and gets a single
-  playfield whose halting on its input is undecidable. It also shows that every
-  partial recursive function has a playfield that prints its value
-  (`exists_befunge_program`). `PrimrecData.lean` and
+  `ColumnRun.lean` handles programs that fit in one column, and runs the one that
+  decodes a result; `ColumnInput.lean` runs the one that encodes an input, and
+  `LayoutInput.lean` puts it in column zero. `Universal.lean` then gets a single
+  playfield whose halting on its input is undecidable, and shows that every
+  partial recursive function has a playfield that reads and prints plain
+  decimals (`exists_befunge_program`). `PrimrecData.lean` and
   `PrimrecStep.lean` prove a step of the interpreter primitive recursive, and
   `Enumerable.lean` concludes that halting is recursively enumerable, so
   complete — see `UNDECIDABILITY.md`.

@@ -55,26 +55,26 @@ namespace LeanFunge
 
 namespace Completeness
 
-variable {push : Char}
+variable {boot : List Char}
 
 open Grid
 
 /-- The generated playfield as a list of rows, each of width
     `playfieldWidth prog`, with `playfieldHeight prog` rows. -/
-def playfieldRowsOf (push : Char) (prog : CMProgram) : List (List Char) :=
+def playfieldRowsOf (boot : List Char) (prog : CMProgram) : List (List Char) :=
   (List.range (playfieldHeight prog)).map fun y =>
     (List.range (playfieldWidth prog)).map fun x =>
-      lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' ' (playfieldCells push prog) x y
+      lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' ' (playfieldCells boot prog) x y
 
 /-- The generated playfield has one row per playfield row. -/
 @[simp]
 theorem playfieldRowsOf_length (prog : CMProgram) :
-    (playfieldRowsOf push prog).length = playfieldHeight prog := by
+    (playfieldRowsOf boot prog).length = playfieldHeight prog := by
   simp only [playfieldRowsOf, ↓Char.isValue, List.length_map, List.length_range]
 
 /-- Every generated row spans the playfield width. -/
 theorem playfieldRowsOf_row_length (prog : CMProgram) (row : List Char)
-    (hrow : row ∈ playfieldRowsOf push prog) : row.length = playfieldWidth prog := by
+    (hrow : row ∈ playfieldRowsOf boot prog) : row.length = playfieldWidth prog := by
   unfold playfieldRowsOf at hrow
   rcases List.mem_map.1 hrow with ⟨y, -, rfl⟩
   simp only [↓Char.isValue, List.length_map, List.length_range]
@@ -82,10 +82,10 @@ theorem playfieldRowsOf_row_length (prog : CMProgram) (row : List Char)
 /-- The row at `y`, inside the playfield, is the mapped range of that row. -/
 theorem playfieldRowsOf_getD_row (prog : CMProgram) (y : ℕ)
     (hy : y < playfieldHeight prog) :
-    (playfieldRowsOf push prog).getD y []
+    (playfieldRowsOf boot prog).getD y []
       = (List.range (playfieldWidth prog)).map fun x =>
           lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' '
-            (playfieldCells push prog) x y := by
+            (playfieldCells boot prog) x y := by
   unfold playfieldRowsOf
   rw [List.getD_eq_getElem?_getD]
   simp only [List.getElem?_map, List.getElem?_range, hy, Option.map_some, Option.getD_some]
@@ -93,7 +93,7 @@ theorem playfieldRowsOf_getD_row (prog : CMProgram) (y : ℕ)
 /-- Every row of the text form is at most the playfield width, including the
     empty padding row past the last. -/
 theorem playfieldRowsOf_getD_length (prog : CMProgram) (y : ℕ) :
-    ((playfieldRowsOf push prog).getD y []).length ≤ playfieldWidth prog := by
+    ((playfieldRowsOf boot prog).getD y []).length ≤ playfieldWidth prog := by
   unfold playfieldRowsOf
   by_cases hy : y < playfieldHeight prog
   · rw [List.getD_eq_getElem?_getD]
@@ -106,7 +106,7 @@ theorem playfieldRowsOf_getD_length (prog : CMProgram) (y : ℕ) :
 /-- Past the playfield width, the text form reads a space. -/
 theorem playfieldRowsOf_getD_out_width (prog : CMProgram) (x y : ℕ)
     (hx : ¬ x < playfieldWidth prog) :
-    ((playfieldRowsOf push prog).getD y []).getD x ' ' = ' ' := by
+    ((playfieldRowsOf boot prog).getD y []).getD x ' ' = ' ' := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none]
   · rfl
   · exact le_trans (playfieldRowsOf_getD_length prog y) (Nat.not_lt.1 hx)
@@ -172,11 +172,11 @@ theorem foldl_put_cells_out (g : Grid w h) (cells : List ((ℕ × ℕ) × Char))
     at any position inside the playfield. -/
 theorem playfieldOf_cells (prog : CMProgram) (x y : ℕ)
     (hx : x < playfieldWidth prog) (hy : y < playfieldHeight prog) :
-    (playfieldOf push prog).cells y x
+    (playfieldOf boot prog).cells y x
       = lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' '
-          (playfieldCells push prog) x y := by
-  rw [show playfieldOf push prog
-      = (playfieldCells push prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
+          (playfieldCells boot prog) x y := by
+  rw [show playfieldOf boot prog
+      = (playfieldCells boot prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
           (Grid.space (playfieldWidth prog) (playfieldHeight prog)) by
         unfold playfieldOf
         exact foldl_bind_put prog (Grid.space (playfieldWidth prog) (playfieldHeight prog))]
@@ -187,9 +187,9 @@ theorem playfieldOf_cells (prog : CMProgram) (x y : ℕ)
 theorem playfieldOf_cells_out (prog : CMProgram) (x y : ℕ)
     (hout : ¬ (x < playfieldWidth prog ∧ y < playfieldHeight prog))
     (hne : prog ≠ []) :
-    (playfieldOf push prog).cells y x = ' ' := by
-  rw [show playfieldOf push prog
-      = (playfieldCells push prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
+    (playfieldOf boot prog).cells y x = ' ' := by
+  rw [show playfieldOf boot prog
+      = (playfieldCells boot prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
           (Grid.space (playfieldWidth prog) (playfieldHeight prog)) by
         unfold playfieldOf
         exact foldl_bind_put prog (Grid.space (playfieldWidth prog) (playfieldHeight prog))]
@@ -199,17 +199,17 @@ theorem playfieldOf_cells_out (prog : CMProgram) (x y : ℕ)
 
 /-- The text form rebuilds the generated playfield, as a grid. -/
 theorem ofRows_playfieldRowsOf (prog : CMProgram) (hne : prog ≠ []) :
-    Grid.ofRows (playfieldWidth prog) (playfieldHeight prog) (playfieldRowsOf push prog)
-      = playfieldOf push prog := by
+    Grid.ofRows (playfieldWidth prog) (playfieldHeight prog) (playfieldRowsOf boot prog)
+      = playfieldOf boot prog := by
   have hcells : ∀ y x,
       (Grid.ofRows (playfieldWidth prog) (playfieldHeight prog)
-        (playfieldRowsOf push prog)).cells y x = (playfieldOf push prog).cells y x := by
+        (playfieldRowsOf boot prog)).cells y x = (playfieldOf boot prog).cells y x := by
     intro y x
     by_cases hy : y < playfieldHeight prog
     · by_cases hx : x < playfieldWidth prog
       · -- both in range: the row map collapses and matches the lookup
         rw [playfieldOf_cells prog x y hx hy]
-        change ((playfieldRowsOf push prog).getD y []).getD x ' ' = _
+        change ((playfieldRowsOf boot prog).getD y []).getD x ' ' = _
         rw [playfieldRowsOf_getD_row prog y hy, List.getD_eq_getElem?_getD]
         simp only [List.getElem?_map, List.getElem?_range, hx, Option.map_some,
           Option.getD_some]
@@ -218,16 +218,16 @@ theorem ofRows_playfieldRowsOf (prog : CMProgram) (hne : prog ≠ []) :
         exact playfieldRowsOf_getD_out_width prog x y hx
     · -- past the last row: `getD` yields the empty row, itself padded
       rw [playfieldOf_cells_out prog x y (by tauto) hne]
-      change ((playfieldRowsOf push prog).getD y []).getD x ' ' = _
+      change ((playfieldRowsOf boot prog).getD y []).getD x ' ' = _
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none ?len]
       · rfl
       · rw [List.getD_eq_getElem?_getD,
           List.getElem?_eq_none (by rw [playfieldRowsOf_length]; exact Nat.not_lt.1 hy)]
         simp only [Option.getD_none, List.length_nil, zero_le]
-  cases hg : playfieldOf push prog with
+  cases hg : playfieldOf boot prog with
   | mk cg =>
     cases hr : Grid.ofRows (playfieldWidth prog) (playfieldHeight prog)
-        (playfieldRowsOf push prog) with
+        (playfieldRowsOf boot prog) with
     | mk cr =>
       congr 1
       funext y x

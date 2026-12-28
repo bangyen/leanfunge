@@ -85,15 +85,17 @@ blocks, and the header corridors all miss the position.
 * `blockCell_ne_zero`: No block cell is ever placed in column zero: every
   block cell's column is at or beyond its entry column, and those start at
   one.
-* `bootCells_row`: The boot prelude occupies only row 0 of the header.
+* `columnCells_cons`: A one-column program is its first cell above the rest.
+* `columnCells_mem`: Where the cells of a one-column program are.
+* `haltColumn_length`: The column of a `halt` block fits in it.
+* `bootCells_mem`: The boot prelude occupies only column zero, except for its
+  turn.
 * `lastCellAt_const`: A lookup whose every matching cell carries the same
   character, over that same initial value, yields it.
-* `lastCellAt_skip_boot`: Below the header, the boot prelude never wins the
-  lookup: it sits on row 0, and every block row is at or below
-  `prog.length`.
-* `lastCellAt_skip_boot_col`: The boot prelude occupies only columns 0 and
-  1, so a lookup at column two or beyond skips it — including on row 0,
-  where the prelude lives.
+* `lastCellAt_skip`: Cells that all miss the lookup position do not change it.
+* `lastCellAt_column`: The lookup in a one-column program.
+* `lastCellAt_skip_boot`: The boot prelude occupies only column zero and one cell
+  of column one on row zero, so a lookup anywhere else skips it.
 * `lastCellAt_skip_col`: A cell whose column misses the lookup column does
   not change the lookup.
 * `lastCellAt_skip_col_mod`: A lookup at column zero skips every cell whose
@@ -103,7 +105,7 @@ namespace LeanFunge
 
 namespace Completeness
 
-variable {push : Char}
+variable {boot : List Char}
 
 /-- The cells of a block's body, positioned by the entry column and row. -/
 def blockBodyCells (instr : CMInstr) (D y : ℕ) : List ((ℕ × ℕ) × Char) :=
@@ -113,7 +115,7 @@ def blockBodyCells (instr : CMInstr) (D y : ℕ) : List ((ℕ × ℕ) × Char) :
                  ((D + 4, y), '|'), ((D + 4, y + 1), counterDigit c), ((D + 4, y + 2), '/'),
                  ((D + 4, y + 3), '>'), ((D + 5, y + 3), 'v')]
   | .jump _ => [((D, y), '>'), ((D + 1, y), '^')]
-  | .halt => [((D, y), '.'), ((D, y + 1), '@')]
+  | .halt => columnCells D y haltColumn
 
 /-- The block body cell at an offset, or a space. -/
 def blockBodyAt (instr : CMInstr) (dx dy : ℕ) : Char :=
@@ -137,8 +139,7 @@ def blockBodyAt (instr : CMInstr) (dx dy : ℕ) : Char :=
       if dx = 0 ∧ dy = 0 then '>' else
       if dx = 1 ∧ dy = 0 then '^' else ' '
   | .halt =>
-      if dx = 0 ∧ dy = 0 then '.' else
-      if dx = 0 ∧ dy = 1 then '@' else ' '
+      if dx = 0 then haltColumn.getD dy ' ' else ' '
 
 /-- The corridor cells of block `i`'s jump edge, or none. -/
 def blockCorridorCells (prog : CMProgram) (i : ℕ) (instr : CMInstr) : List ((ℕ × ℕ) × Char) :=
@@ -156,15 +157,38 @@ theorem blockCellList_eq (prog : CMProgram) (i : ℕ) :
   cases prog.getD i .halt <;> rfl
 
 /-- The flattened list of all placed cells, in fold order. -/
-def playfieldCells (push : Char) (prog : CMProgram) : List ((ℕ × ℕ) × Char) :=
-  bootCells push prog ++ List.flatMap (fun i => blockCellList prog i) (List.range prog.length)
+def playfieldCells (boot : List Char) (prog : CMProgram) : List ((ℕ × ℕ) × Char) :=
+  bootCells boot prog ++ List.flatMap (fun i => blockCellList prog i) (List.range prog.length)
 
-/-- The boot prelude occupies only row 0 of the header. -/
-theorem bootCells_row (prog : CMProgram) (c : (ℕ × ℕ) × Char)
-    (hc : c ∈ bootCells push prog) : c.1.2 = 0 := by
-  unfold bootCells at hc
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-  rcases hc with h | h <;> rw [h]
+/-- A one-column program is its first cell above the rest. -/
+theorem columnCells_cons (D y : ℕ) (c : Char) (cells : List Char) :
+    columnCells D y (c :: cells) = ((D, y), c) :: columnCells D (y + 1) cells := by
+  unfold columnCells
+  rw [List.zipIdx_cons, List.map_cons, List.zipIdx_succ, List.map_map]
+  refine congrArg _ (List.map_congr_left fun p _ => ?_)
+  change ((D, y + (p.2 + 1)), p.1) = ((D, y + 1 + p.2), p.1)
+  rw [show y + (p.2 + 1) = y + 1 + p.2 by omega]
+
+/-- Where the cells of a one-column program are. -/
+theorem columnCells_mem {D y : ℕ} {cells : List Char} {c : (ℕ × ℕ) × Char}
+    (hc : c ∈ columnCells D y cells) :
+    c.1.1 = D ∧ y ≤ c.1.2 ∧ c.1.2 < y + cells.length := by
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
+  have hlt := (List.mem_zipIdx hp).2.1
+  exact ⟨rfl, Nat.le_add_right _ _, by dsimp only; omega⟩
+
+/-- The column of a `halt` block fits in it. -/
+theorem haltColumn_length : haltColumn.length = 58 := by
+  decide
+
+/-- The boot prelude occupies only column zero, except for its turn. -/
+theorem bootCells_mem (prog : CMProgram) (c : (ℕ × ℕ) × Char)
+    (hc : c ∈ bootCells boot prog) : c.1.1 = 0 ∨ c.1.1 = 1 ∧ c.1.2 = 0 := by
+  rcases List.mem_append.mp hc with h | h
+  · exact Or.inl (columnCells_mem h).1
+  · rw [List.mem_singleton] at h
+    subst h
+    exact Or.inr ⟨rfl, rfl⟩
 
 /-- The value of the last placed cell at a position, or the initial value. -/
 def lastCellAt (w h : ℕ) (init : Char) (cells : List ((ℕ × ℕ) × Char)) (x y : ℕ) : Char :=
@@ -190,12 +214,12 @@ theorem foldl_bind_put (prog : CMProgram)
     (List.range prog.length).foldl
         (fun g i =>
           (blockCellList prog i).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g)
-        ((bootCells push prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0)
-      = (playfieldCells push prog).foldl
+        ((bootCells boot prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0)
+      = (playfieldCells boot prog).foldl
         (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0 := by
   unfold playfieldCells
   rw [List.foldl_append]
-  generalize (bootCells push prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0 = gb
+  generalize (bootCells boot prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2) g0 = gb
   induction List.range prog.length generalizing gb with
   | nil => rfl
   | cons x xs ih =>
@@ -227,8 +251,9 @@ theorem blockCell_ne_zero (prog : CMProgram) (j : ℕ) (c : (ℕ × ℕ) × Char
       simp only [blockCellList, hget, List.mem_cons, List.not_mem_nil, or_false] at hc
       rcases hc with h | h | h | h <;> subst h <;> simp only [ne_eq] <;> omega
   | halt =>
-      simp only [blockCellList, hget, List.mem_cons, List.not_mem_nil, or_false] at hc
-      rcases hc with h | h <;> subst h <;> simp only [ne_eq] <;> omega
+      simp only [blockCellList, hget] at hc
+      have := (columnCells_mem hc).1
+      omega
   | jump k =>
       simp only [blockCellList, hget, corridorCells, blockWidth, List.cons_append,
         List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hc
@@ -243,11 +268,11 @@ theorem blockCell_ne_zero (prog : CMProgram) (j : ℕ) (c : (ℕ × ℕ) × Char
 /-- The playfield readback equals the last-cell lookup over the flattened
     cells. -/
 theorem playfieldOf_get_eq_lastCellAt (prog : CMProgram) (x y : ℕ) :
-    (playfieldOf push prog).get x y
+    (playfieldOf boot prog).get x y
       = lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' '
-          (playfieldCells push prog) x y := by
-  rw [show playfieldOf push prog
-      = (playfieldCells push prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
+          (playfieldCells boot prog) x y := by
+  rw [show playfieldOf boot prog
+      = (playfieldCells boot prog).foldl (fun g cell => Grid.put g cell.1.1 cell.1.2 cell.2)
           (Grid.space (playfieldWidth prog) (playfieldHeight prog)) by
         unfold playfieldOf
         exact foldl_bind_put prog (Grid.space (playfieldWidth prog) (playfieldHeight prog))]
@@ -276,6 +301,47 @@ theorem lastCellAt_skip_row (w h : ℕ) (init : Char) (cells : List ((ℕ × ℕ
       simp only [hnot, ite_false]
       exact ih init (by intro c hc; exact hrow c (by exact List.mem_cons.mpr (Or.inr hc)))
                      (by intro c hc; exact hdiff c (by exact List.mem_cons.mpr (Or.inr hc)))
+
+/-- Cells that all miss the lookup position do not change it. -/
+theorem lastCellAt_skip (w h : ℕ) (init : Char) (cells : List ((ℕ × ℕ) × Char)) (x y : ℕ)
+    (hmiss : ∀ c : (ℕ × ℕ) × Char, c ∈ cells → ¬ (c.1.1 % w = x % w ∧ c.1.2 % h = y % h)) :
+    lastCellAt w h init cells x y = init := by
+  induction cells with
+  | nil => rfl
+  | cons cell cells ih =>
+      unfold lastCellAt
+      rw [List.foldl_cons, ite_eq_right (hmiss cell List.mem_cons_self)]
+      exact ih fun c hc => hmiss c (List.mem_cons_of_mem _ hc)
+
+/-- The lookup in a one-column program. -/
+theorem lastCellAt_column {w h : ℕ} (init : Char) (cells : List Char) (D y x r : ℕ)
+    (hD : D < w) (hx : x < w) (hh : y + cells.length ≤ h) (hr : r < h) :
+    lastCellAt w h init (columnCells D y cells) x r =
+      if x = D ∧ y ≤ r then cells.getD (r - y) init else init := by
+  induction cells generalizing y init with
+  | nil => split <;> rfl
+  | cons c cells ih =>
+      rw [List.length_cons] at hh
+      rw [columnCells_cons]
+      unfold lastCellAt
+      rw [List.foldl_cons]
+      refine (ih _ (y + 1) (by omega)).trans ?_
+      dsimp only
+      rw [Nat.mod_eq_of_lt hD, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt (by omega : y < h),
+        Nat.mod_eq_of_lt hr]
+      by_cases hxD : x = D
+      · subst hxD
+        rcases Nat.lt_trichotomy y r with hlt | rfl | hgt
+        · rw [ite_eq_right (show ¬ (x = x ∧ y = r) by omega), ite_eq_left ⟨rfl, hlt⟩,
+            ite_eq_left ⟨rfl, hlt.le⟩, show r - y = r - (y + 1) + 1 by omega,
+            List.getD_cons_succ]
+        · rw [ite_eq_left (show x = x ∧ y = y from ⟨rfl, rfl⟩),
+            ite_eq_right (show ¬ (x = x ∧ y + 1 ≤ y) by omega), ite_eq_left ⟨rfl, le_rfl⟩,
+            Nat.sub_self, List.getD_cons_zero]
+        · rw [ite_eq_right (show ¬ (x = x ∧ y = r) by omega),
+            ite_eq_right (show ¬ (x = x ∧ y + 1 ≤ r) by omega),
+            ite_eq_right (show ¬ (x = x ∧ y ≤ r) by omega)]
+      · rw [ite_eq_right (by tauto), ite_eq_right (by tauto), ite_eq_right (by tauto)]
 
 theorem lastCellAt_append (w h : ℕ) (init : Char) (l1 l2 : List ((ℕ × ℕ) × Char)) (x y : ℕ) :
     lastCellAt w h init (l1 ++ l2) x y = lastCellAt w h (lastCellAt w h init l1 x y) l2 x y := by
@@ -317,42 +383,27 @@ theorem lastCellAt_skip_col_mod (w h : ℕ) (init : Char) (cells : List ((ℕ ×
       rw [ite_eq_right (by rintro ⟨h1, -⟩; exact hc h1)]
       exact ih init (fun c hcm => hdiff c (List.mem_cons_of_mem _ hcm))
 
-/-- The boot prelude occupies only columns 0 and 1, so a lookup at column two
-    or beyond skips it — including on row 0, where the prelude lives. -/
-theorem lastCellAt_skip_boot_col (prog : CMProgram) (cells : List ((ℕ × ℕ) × Char))
-    (x y : ℕ) (hy : y < playfieldHeight prog) (hxw : x < playfieldWidth prog)
-    (hb : y = 0 → 2 ≤ x) :
-    lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' '
-        (bootCells push prog ++ cells) x y
-      = lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' ' cells x y := by
-  rw [lastCellAt_append]
-  congr 1
-  by_cases hy0 : y = 0
-  · -- on row 0 the prelude is present, but only at columns 0 and 1
-    subst hy0
-    have hx2 := hb rfl
-    have he0 : entryColumn prog 0 = 1 := rfl
-    refine lastCellAt_skip_col _ _ ' ' (bootCells push prog) x 0 hxw ?_ ?_ <;>
-      intro c hc <;>
-      unfold bootCells at hc <;>
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hc <;>
-      rcases hc with h | h <;> rw [h] <;> simp only [he0] <;> omega
-  · exact lastCellAt_skip_row _ _ ' ' (bootCells push prog) x y hy
-      (fun c hc => by rw [bootCells_row prog c hc]; omega)
-      (fun c hc => by rw [bootCells_row prog c hc]; exact fun h => hy0 h.symm)
-
-/-- Below the header, the boot prelude never wins the lookup: it sits on row 0,
-    and every block row is at or below `prog.length`. -/
+/-- The boot prelude occupies only column zero and one cell of column one on row
+    zero, so a lookup anywhere else skips it. -/
 theorem lastCellAt_skip_boot (prog : CMProgram) (cells : List ((ℕ × ℕ) × Char))
-    (x y : ℕ) (hy : y < playfieldHeight prog) (hy0 : y ≠ 0) :
+    (x y : ℕ) (hy : y < playfieldHeight prog) (hxw : x < playfieldWidth prog)
+    (hx : 1 ≤ x) (hb : y = 0 → 2 ≤ x) :
     lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' '
-        (bootCells push prog ++ cells) x y
+        (bootCells boot prog ++ cells) x y
       = lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' ' cells x y := by
   rw [lastCellAt_append]
   congr 1
-  exact lastCellAt_skip_row _ _ ' ' (bootCells push prog) x y hy
-    (fun c hc => by rw [bootCells_row prog c hc]; omega)
-    (fun c hc => by rw [bootCells_row prog c hc]; exact fun h => hy0 h.symm)
+  refine lastCellAt_skip _ _ _ _ _ _ fun c hc hm => ?_
+  obtain ⟨hmx, hmy⟩ := hm
+  rw [Nat.mod_eq_of_lt hxw] at hmx
+  rw [Nat.mod_eq_of_lt hy] at hmy
+  rcases bootCells_mem prog c hc with h | ⟨h1, h2⟩
+  · rw [h, Nat.zero_mod] at hmx
+    omega
+  · rw [h1, Nat.mod_eq_of_lt (by omega)] at hmx
+    rw [h2, Nat.zero_mod] at hmy
+    have := hb hmy.symm
+    omega
 
 /-- `flatMap` over a successor range splits off the last block. -/
 theorem flatMap_range_succ {β : Type} (f : ℕ → List β) (k : ℕ) :
@@ -374,8 +425,10 @@ theorem blockBodyCells_row_range (instr : CMInstr) (D y : ℕ)
       simp only [blockBodyCells, List.mem_cons, List.not_mem_nil, or_false] at hc
       rcases hc with hc | hc <;> subst c <;> simp only [blockHeight] <;> omega
   | halt =>
-      simp only [blockBodyCells, List.mem_cons, List.not_mem_nil, or_false] at hc
-      rcases hc with hc | hc <;> subst c <;> simp only [blockHeight] <;> omega
+      have hrow := columnCells_mem hc
+      rw [haltColumn_length] at hrow
+      rw [blockHeight]
+      omega
 
 /-- The corridor cells of a block sit on its header row. -/
 theorem corridorCells_row_lt (prog : CMProgram) (i k : ℕ) (hi : i < prog.length)
@@ -519,13 +572,12 @@ theorem lastCellAt_body {w h : ℕ} (instr : CMInstr) (D y dx dy : ℕ)
           and_false, zero_ne_one, Nat.add_left_cancel_iff, le_refl, OfNat.ofNat_ne_zero,
           OfNat.one_ne_ofNat, OfNat.ofNat_ne_one]
   | halt =>
-      simp only [blockWidth, blockHeight] at hdx hdy hmodx hmody
-      interval_cases dx <;> interval_cases dy <;>
-        simp only [
-          blockBodyCells, blockBodyAt, lastCellAt, hmodx, hmody, h0y, hD,
-          add_zero, ↓Char.isValue, List.foldl_cons, and_self, ↓reduceIte, Nat.one_le_ofNat,
-          Nat.add_eq_left, one_ne_zero, and_true, List.foldl_nil, Nat.one_lt_ofNat, Nat.left_eq_add,
-          and_false, zero_ne_one, le_refl, OfNat.ofNat_ne_zero]
+      rw [blockWidth] at hdx hW
+      rw [blockHeight] at hdy hH
+      rw [blockBodyCells, lastCellAt_column _ _ _ _ _ _ (by omega) (by omega)
+        (by rw [haltColumn_length]; omega) (by omega), blockBodyAt, Nat.add_sub_cancel_left]
+      exact ite_congr (propext ⟨fun h => by omega, fun h => ⟨by omega, by omega⟩⟩)
+        (fun _ => rfl) fun _ => rfl
 
 /-- A block after `i` does not touch a cell in block `i`'s row range. -/
 theorem lastCellAt_block_after (prog : CMProgram) (i j dx dy : ℕ) (hij : i < j)
@@ -626,7 +678,7 @@ theorem lastCellAt_block_i (prog : CMProgram) (i : ℕ) (hi : i < prog.length)
 theorem playfield_block_get (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.length)
     (dx dy : ℕ) (hdx : dx ≤ blockWidth (prog.getD i .halt))
     (hdy : dy < blockHeight (prog.getD i .halt)) :
-    (playfieldOf push prog).get (entryColumn prog i + dx) (blockRow prog i + dy)
+    (playfieldOf boot prog).get (entryColumn prog i + dx) (blockRow prog i + dy)
       = blockBodyAt (prog.getD i .halt) dx dy := by
   let pw := playfieldWidth prog
   let ph := playfieldHeight prog
@@ -645,9 +697,9 @@ theorem playfield_block_get (prog : CMProgram) (i : ℕ) (hi1 : i + 1 < prog.len
   rw [playfieldOf_get_eq_lastCellAt]
   unfold playfieldCells
   -- the boot prelude sits on row 0, below every block row, so it never wins
-  rw [lastCellAt_skip_boot prog _ _ _ hH (by
+  have hpos := entryColumn_pos prog i
+  rw [lastCellAt_skip_boot prog _ _ _ hH hx (by omega) (by
     have hge : prog.length ≤ blockRow prog i := blockRow_ge_length prog i
-    have hlen : 0 < prog.length := by omega
     omega)]
   have hmain : ∀ k : ℕ, i < k → k ≤ prog.length →
       lastCellAt pw ph ' ' (List.flatMap (fun j => blockCellList prog j) (List.range k))

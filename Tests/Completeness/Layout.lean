@@ -33,16 +33,16 @@ example (prog : CMProgram) {i j : ℕ} (h : i < j) : entryColumn prog i < entryC
 example (prog : CMProgram) {i j : ℕ} (h : i < j) : blockRow prog i < blockRow prog j :=
   blockRow_strict_mono prog h
 
-example : (playfieldOf '1' layoutProgram).get 1 4 = '>' :=
+example : (playfieldOf ['1'] layoutProgram).get 1 4 = '>' :=
   layout_entry
 
-example : (playfieldOf '1' layoutProgram).get 8 6 = '|' :=
+example : (playfieldOf ['1'] layoutProgram).get 8 6 = '|' :=
   layout_decz_branch
 
-example : (playfieldOf '1' layoutProgram).get 9 9 = 'v' :=
+example : (playfieldOf ['1'] layoutProgram).get 9 9 = 'v' :=
   layout_jog
 
-example : (playfieldOf '1' layoutProgram).get 12 14 = '@' :=
+example : (playfieldOf ['1'] layoutProgram).get 12 13 = '0' :=
   layout_halt
 
 end LeanFunge.Tests

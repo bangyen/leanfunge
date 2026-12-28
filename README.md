@@ -252,8 +252,8 @@ unspecified; LeanFunge makes the following choices, all documented in
   a playfield that simulates it, and `twoCounter_halting_hard` shows such
   machines are universal. `exists_befunge_program` puts the
   two together: every partial recursive function has a program that reads `n`,
-  halts exactly where the function is defined, and prints the value, with both
-  numbers written as `2 ^ 3 ^ n`. The
+  halts exactly where the function is defined, and prints the value, both in
+  plain decimal. The
   construction does not require changing the fixed-grid semantics: unbounded
   memory comes from the unbounded stack, and the finite playfield supplies
   only finite control.

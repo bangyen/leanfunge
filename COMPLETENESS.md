@@ -86,7 +86,8 @@ the cells in place, each block's run is verified generically:
   through when the counter is positive, and sends the pointer up its corridor
   column when it is zero;
 - a `jump` block sends the pointer up its corridor column;
-- a `halt` block prints the stack value and stops the run (`simulation_output`).
+- a `halt` block decodes the stack value, prints it, and stops the run
+  (`simulation_output`).
 
 **3. Routing (`LayoutRouting`, `LayoutCorridor`).** The pointer must *get*
 from one block to the next. The fall-through case: the bottom-right corner of a
@@ -177,6 +178,8 @@ grid. The construction sidesteps both by design:
 | `Undecidable` | the reduction from two-counter halting |
 | `Universal` | one program with undecidable halting |
 | `PrimrecData`, `PrimrecStep` | the interpreter is primitive recursive |
+| `ColumnRun`, `ColumnInput` | programs in one column, which decode the result and encode the input |
+| `LayoutInput` | the compiled playfield reads a decimal number |
 | `Enumerable` | halting is recursively enumerable, hence complete |
 
 `Tests/Completeness/LayoutCorridorRoute.lean` and
@@ -191,11 +194,11 @@ What is *not* claimed:
   the machine's program, and the simulation stores the counters in one
   unbounded integer on the stack. Implementations with the standard playfield
   size or machine-word cells are outside the result.
-- **Practical input and output.** `exists_befunge_program` gives every partial
-  recursive function a program that reads its input, halts exactly where the
-  function is defined, and prints the value. Both numbers are written as
-  `2 ^ 3 ^ n`, because that is how the machine holds them. Programs that read
-  and print plain decimals are proved one at a time in `LeanFunge/Examples`.
+- **Practical programs.** `exists_befunge_program` gives every partial
+  recursive function a program that reads `n`, halts exactly where the function
+  is defined, and prints the value, all in decimal. But the machine inside holds
+  `n` as `2 ^ 3 ^ n`, so the programs it builds are far too slow for real use.
+  Direct programs are proved one at a time in `LeanFunge/Examples`.
 
 Two-counter universality used to be assumed. It is now proved, so
 `befunge_undecidable` and `befunge_halting_hard` hold with no hypotheses. See

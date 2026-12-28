@@ -95,15 +95,15 @@ dimension is zero, because `n % 0 = n`.
 simulation starts at a block entry, facing down, with the encoded counters on
 the stack. Two cells on row 0 bridge the gap: `1` at `(0, 0)` pushes
 `encodeState (startCM 0 0) = 1`, and `v` at `(1, 0)` turns the pointer down into
-block 0's entry column. `boot_run` shows this takes `prog.length + 1` steps.
+block 0's entry column. `boot_run` proves the descent from there.
 
 The prelude is part of the layout because the simulation theorems are stated
 for `playfieldOf prog` itself. Column 0 is reserved for it, so block 0 begins at
 column 1.
 
-`playfield_boot_push` needs `wellPlaced`, not just `wellFormed`. Without a
+`playfield_column_zero` needs `wellPlaced`, not just `wellFormed`. Without a
 trailing `halt`, the last block's exit `v` falls one column past the right edge,
-wraps to column 0, and overwrites the push.
+wraps to column 0, and overwrites the prelude there.
 
 ### Encoding `Char`
 
@@ -167,19 +167,28 @@ universal function `Code.eval`, it gives a universal program.
 
 Two pieces already described are reused. The search code of section 5 works
 wherever it is placed, so the loader is dropped and the machine starts with its
-input in the first counter (`exists_fixed_twoCounter`). The first cell of the
-boot prelude is a parameter of the layout, so it can be `&` instead of `1`
-(`boot_input_halts_iff`).
+input in the first counter (`exists_fixed_twoCounter`). Column 0 of the layout is
+a parameter, so it can hold a longer program than the single cell `1`
+(`input_halts_iff`).
 
 For the value, a second loop program computes it once the search has succeeded,
-and clears the other registers (`eval_outputProgram`). The `halt` block prints
-the encoded counters before it stops.
+and clears the other registers (`eval_outputProgram`).
 
-The input `n` is given as `2 ^ 3 ^ n`, and the value is printed the same way: a
-register is an exponent of its prime,
-and a counter is an exponent on the stack. The programs are shown to exist and
-are not printed out. They could be, but the counters would grow far too fast for
-running them to be practical.
+The machine holds a number `n` as `2 ^ 3 ^ n`: a register is an exponent of its
+prime, and a counter is an exponent on the stack. Two programs translate to and
+from decimal. Each fits in a single column, where `|` and `v` make a loop, and
+`#` lets the pointer pass back up without running the loop body again:
+
+- `inputColumn`, in column 0, reads `n` and computes `2 ^ 3 ^ n`
+  (`inputColumn_reach`). Its last step changes its own first cell from `v` to
+  `>`, so that when the pointer wraps round to the top it leaves the column.
+- `haltColumn`, in the `halt` block, takes a base-2 and then a base-3 logarithm
+  by repeated division, and prints the result (`haltColumn_reach`).
+
+`colStep` runs such a program on its own, and `run_column` carries the run over
+to the playfield. The programs from `exists_befunge_program` are shown to exist
+and are not printed out. They could be, but the counters would grow far too fast
+for running them to be practical.
 
 ## 7. Halting is recursively enumerable
 

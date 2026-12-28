@@ -32,7 +32,7 @@ namespace LeanFunge
 
 namespace Completeness
 
-variable {push : Char}
+variable {boot : List Char}
 
 /-- Any block cell that lands on the boot turn's position is itself a `v`. The
     only cell a block places in block zero's entry column on row zero is a
@@ -77,19 +77,14 @@ theorem blockCells_v_at_boot (prog : CMProgram) (c : (ℕ × ℕ) × Char)
       rcases hcj with h|h|h|h <;> subst h <;> simp only [] at hmy <;>
         rw [Nat.mod_eq_of_lt hrowlt, Nat.zero_mod] at hmy <;> omega
   | halt =>
-      simp only [blockCellList, hget, List.mem_cons, List.not_mem_nil,
-        or_false] at hcj
+      simp only [blockCellList, hget] at hcj
       exfalso
-      have hrow1 : blockRow prog j + 1 < playfieldHeight prog := by
-        have hle := blockRow_mono prog (show j + 1 ≤ prog.length by omega)
-        rw [blockRow_succ, hget, blockHeight] at hle
-        unfold playfieldHeight
-        omega
-      rcases hcj with h | h <;> subst h <;> simp only [] at hmy
-      · rw [Nat.mod_eq_of_lt hrowlt, Nat.zero_mod] at hmy
-        omega
-      · rw [Nat.mod_eq_of_lt hrow1, Nat.zero_mod] at hmy
-        omega
+      have hle := blockRow_mono prog (show j + 1 ≤ prog.length by omega)
+      rw [blockRow_succ, hget, blockHeight] at hle
+      have hcell := columnCells_mem hcj
+      rw [haltColumn_length] at hcell
+      rw [Nat.mod_eq_of_lt (by unfold playfieldHeight; omega), Nat.zero_mod] at hmy
+      omega
   | jump k =>
       rw [hget] at hCw hC2
       simp only [blockWidth] at hCw hC2
@@ -123,7 +118,7 @@ theorem blockCells_v_at_boot (prog : CMProgram) (c : (ℕ × ℕ) × Char)
     corridor drop that lands there is also a `v`, so the reading holds whichever
     write wins. -/
 theorem playfield_boot_turn (prog : CMProgram) (hne : prog ≠ []) :
-    (playfieldOf push prog).get (entryColumn prog 0) 0 = 'v' := by
+    (playfieldOf boot prog).get (entryColumn prog 0) 0 = 'v' := by
   have hjpos : 0 < prog.length := List.length_pos_of_ne_nil hne
   have he0 : entryColumn prog 0 = 1 := rfl
   have h1w : 1 < playfieldWidth prog := by
@@ -138,10 +133,12 @@ theorem playfield_boot_turn (prog : CMProgram) (hne : prog ≠ []) :
   unfold playfieldCells
   rw [lastCellAt_append]
   have hboot : lastCellAt (playfieldWidth prog) (playfieldHeight prog) ' '
-      (bootCells push prog) 1 0 = 'v' := by
-    unfold bootCells lastCellAt
-    simp only [Nat.zero_mod, ↓Char.isValue, he0, List.foldl_cons,
-      Nat.zero_eq_one_mod_iff, and_true, and_self, ↓reduceIte, List.foldl_nil]
+      (bootCells boot prog) 1 0 = 'v' := by
+    unfold bootCells
+    rw [lastCellAt_append]
+    unfold lastCellAt
+    simp only [Nat.zero_mod, ↓Char.isValue, he0, List.foldl_cons, and_self, ↓reduceIte,
+      List.foldl_nil]
   rw [hboot]
   exact lastCellAt_const _ _ 'v' _ 1 0 (fun c hc hm =>
     blockCells_v_at_boot prog c hc hm)
@@ -152,52 +149,18 @@ theorem playfield_boot_turn (prog : CMProgram) (hne : prog ≠ []) :
 theorem playfield_drop_get (prog : CMProgram) (x y : ℕ) (hy : y < prog.length)
     (ht : ∀ c : Fin 2, ∀ k : ℕ,
       (prog.getD y .halt = .decz c k ∨ prog.getD y .halt = .jump k) → k < prog.length)
-    (hx : x < playfieldWidth prog) (hdrop : corridorRowAt prog x y = 'v')
+    (hx : x < playfieldWidth prog) (hx1 : 1 ≤ x) (hdrop : corridorRowAt prog x y = 'v')
     (hne : prog ≠ []) :
-    (playfieldOf push prog).get x y = 'v' := by
+    (playfieldOf boot prog).get x y = 'v' := by
   by_cases hrow : y = 0 ∧ x < 2
   · obtain ⟨hy0, hx2⟩ := hrow
     subst hy0
-    have he0 : entryColumn prog 0 = 1 := rfl
-    have hep : ∀ j, 1 ≤ entryColumn prog j := entryColumn_pos prog
-    -- column zero holds the push, so a drop there is impossible
-    have hx1 : x = 1 := by
-      rcases Nat.lt_or_ge x 1 with h0 | h1
-      · exfalso
-        have hx0 : x = 0 := by omega
-        subst hx0
-        -- column zero is never a corridor column: both candidates are ≥ 1
-        unfold corridorRowAt at hdrop
-        have hz : (0 : ℕ) ≠ entryColumn prog 0 := by have := hep 0; omega
-        cases hget : prog.getD 0 .halt with
-        | inc _ =>
-            rw [hget] at hdrop
-            exact absurd hdrop
-              (by simp only [↓Char.isValue, Char.reduceEq, not_false_eq_true])
-        | halt =>
-            rw [hget] at hdrop
-            exact absurd hdrop
-              (by simp only [↓Char.isValue, Char.reduceEq, not_false_eq_true])
-        | jump k =>
-            rw [hget] at hdrop
-            have h1 := hep k
-            have h2 := hep 0
-            simp only [] at hdrop
-            rw [ite_eq_right (by omega), ite_eq_right (by omega)] at hdrop
-            exact absurd hdrop (by simp only [↓Char.isValue, Char.reduceEq, not_false_eq_true])
-        | decz _ k =>
-            rw [hget] at hdrop
-            have h1 := hep k
-            have h2 := hep 0
-            simp only [] at hdrop
-            rw [ite_eq_right (by omega), ite_eq_right (by omega)] at hdrop
-            exact absurd hdrop (by simp only [↓Char.isValue, Char.reduceEq, not_false_eq_true])
-      · omega
+    have hx1 : x = 1 := by omega
     subst hx1
     have he0' : entryColumn prog 0 = 1 := rfl
     rw [← he0']
     exact playfield_boot_turn prog hne
-  · rw [playfield_header_get prog x y hy ht hx (by
+  · rw [playfield_header_get prog x y hy ht hx hx1 (by
       intro hy0
       by_contra hlt
       exact hrow ⟨hy0, by omega⟩)]

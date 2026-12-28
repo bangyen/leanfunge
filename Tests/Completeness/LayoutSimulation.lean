@@ -34,7 +34,7 @@ example : wellPlaced layoutProgram := by
 
 /-- The two-counter machine run is simulated by the playfield run. -/
 example :
-    ∃ m, (run m (playfieldStart '1' layoutProgram (CMInstr.startCM 1 0))).map
+    ∃ m, (run m (playfieldStart ['1'] layoutProgram (CMInstr.startCM 1 0))).map
       (fun s => (s.pc, s.stack))
       = (CMInstr.run layoutProgram 3 (CMInstr.startCM 1 0)).map
           (fun s => (blockEntry layoutProgram s.pc, [encodeState s])) := by
@@ -69,14 +69,14 @@ example : CMInstr.run layoutProgram 3 (CMInstr.startCM 1 0)
 /-- The playfield reaches the `halt` block entry with the encoding of `(1, 1)`
     after the inc, decz, and inc blocks. -/
 example :
-    ((run 20 (playfieldStart '1' layoutProgram (CMInstr.startCM 1 0))).map
+    ((run 20 (playfieldStart ['1'] layoutProgram (CMInstr.startCM 1 0))).map
       (fun s => (s.pc, s.stack)))
       = some (blockEntry layoutProgram 3, [encodeState { pc := 3, c1 := 1, c2 := 1 }]) := by
   decide
 
 /-- The machine halts, and the playfield halts along with it. -/
 example : CMInstr.halts layoutProgram (CMInstr.startCM 1 0) →
-    halts (playfieldStart '1' layoutProgram (CMInstr.startCM 1 0)) := by
+    halts (playfieldStart ['1'] layoutProgram (CMInstr.startCM 1 0)) := by
   have hwellPlaced : wellPlaced layoutProgram := by
     constructor
     · unfold wellFormed
@@ -97,7 +97,7 @@ example : CMInstr.halts layoutProgram (CMInstr.startCM 1 0) →
 
 /-- The playfield run reflects the machine run's positions and encodings. -/
 example :
-    ∃ m, (run m (playfieldStart '1' layoutProgram (CMInstr.startCM 1 0))).map
+    ∃ m, (run m (playfieldStart ['1'] layoutProgram (CMInstr.startCM 1 0))).map
       (fun s => (s.pc, s.stack))
       = (CMInstr.run layoutProgram 3 (CMInstr.startCM 1 0)).map
           (fun s => (blockEntry layoutProgram s.pc, [encodeState s])) := by
@@ -131,7 +131,7 @@ example : wellPlaced (normalize layoutProgram) := by
     playfield halts exactly when the machine does. -/
 example :
     ∃ prog' : CMProgram, wellPlaced prog' ∧
-      (halts (playfieldStart '1' prog' (CMInstr.startCM 1 0)) ↔
+      (halts (playfieldStart ['1'] prog' (CMInstr.startCM 1 0)) ↔
         CMInstr.halts layoutProgram (CMInstr.startCM 1 0)) := by
   rcases (universal_simulation layoutProgram (CMInstr.startCM 1 0) (by decide)) with
     ⟨prog', hw, hh, hr⟩
@@ -140,13 +140,13 @@ example :
 /-- The playfield halts exactly when the machine halts. -/
 example (prog : CMProgram) (hwellPlaced : wellPlaced prog) (s₀ : CMState)
     (hs₀ : s₀.pc < prog.length) :
-    halts (playfieldStart '1' prog s₀) ↔ CMInstr.halts prog s₀ :=
+    halts (playfieldStart ['1'] prog s₀) ↔ CMInstr.halts prog s₀ :=
   simulation_halts_iff prog hwellPlaced s₀ hs₀
 
 /-- If the playfield halts, the machine halts. -/
 example (prog : CMProgram) (hwellPlaced : wellPlaced prog) (s₀ : CMState)
     (hs₀ : s₀.pc < prog.length) :
-    halts (playfieldStart '1' prog s₀) → CMInstr.halts prog s₀ :=
+    halts (playfieldStart ['1'] prog s₀) → CMInstr.halts prog s₀ :=
   simulation_halts_converse prog hwellPlaced s₀ hs₀
 
 end LeanFunge.Tests

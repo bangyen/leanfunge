@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import Mathlib.Data.Nat.Notation
+module
+
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Two-Counter Machines
@@ -43,6 +45,8 @@ decrement-if-nonzero instruction the model is Turing complete.
 * `run_halts_mono`: Once a machine halts, it stays halted.
 * `halts_of_run_eq_none`: A `none` run witnesses halting.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

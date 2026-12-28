@@ -3,11 +3,13 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.Encodable
-import LeanFunge.Theory.Completeness.LoopCompile
-import Mathlib.Computability.Halting
-import Mathlib.Computability.Reduce
-import Mathlib.Data.Nat.Prime.Nth
+module
+
+public import LeanFunge.Theory.Completeness.Encodable
+public import LeanFunge.Theory.Completeness.LoopCompile
+public import Mathlib.Computability.Halting
+public import Mathlib.Computability.Reduce
+public import Mathlib.Data.Nat.Prime.Nth
 
 /-!
 # Two-Counter Machines Are Universal
@@ -56,6 +58,8 @@ recursive whatever the compiler does.
   two-counter halting.
 * `twoCounter_undecidable`: Two-counter halting is undecidable.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

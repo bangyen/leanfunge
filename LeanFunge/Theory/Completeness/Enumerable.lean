@@ -3,8 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.PrimrecStep
-import LeanFunge.Theory.Completeness.Universal
+module
+
+public import LeanFunge.Theory.Completeness.PrimrecStep
+public import LeanFunge.Theory.Completeness.Universal
 
 /-!
 # How Hard Befunge-93 Halting Is
@@ -25,6 +27,8 @@ universal program on its input.
 * `exists_complete_program`: The same holds for the halting of one program.
 * `not_halting_not_re`: Running forever is not recursively enumerable.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

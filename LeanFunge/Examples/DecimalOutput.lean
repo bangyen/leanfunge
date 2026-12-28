@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
+module
+
+public import LeanFunge.Core.Semantics
 
 /-!
 # Decimal Output
@@ -62,6 +64,8 @@ first print row) and flows right into the print body.
 * `decimal_roundtrip`: Re-parsing each printed output with `parseInt`
   reconstructs the original number.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import Mathlib.Data.Int.Basic
-import Mathlib.Data.Nat.Notation
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.Int.Basic
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Tactic.Ring
 
 /-!
 # The Counter Pair Encoding
@@ -49,6 +51,8 @@ Befunge stack holds `Int` values.
 * `encode_c1_pos_int`: The `Int` version of `encode_c1_pos`.
 * `encode_c2_pos_int`: The `Int` version of `encode_c2_pos`.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

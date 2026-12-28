@@ -3,10 +3,12 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Cli
-import LeanFunge.Core
-import LeanFunge.Examples
-import LeanFunge.Theory
+module
+
+public import LeanFunge.Cli
+public import LeanFunge.Core
+public import LeanFunge.Examples
+public import LeanFunge.Theory
 
 /-!
 # LeanFunge Aggregator

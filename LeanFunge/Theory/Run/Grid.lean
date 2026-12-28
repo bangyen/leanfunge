@@ -3,11 +3,14 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Grid
-import LeanFunge.Theory.Invariance
-import LeanFunge.Theory.Step
-import Mathlib.Data.Nat.Notation
+module
+
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Grid
+public import LeanFunge.Theory.Invariance
+public import LeanFunge.Theory.Step
+public import Mathlib.Data.Nat.Notation
+public import Mathlib.Tactic.ByContra
 
 /-!
 # Run-Level Grid Invariance
@@ -41,6 +44,8 @@ import Mathlib.Data.Nat.Notation
 * `run_grid_invariant_of_noPut`: A program with no put instruction cannot
   modify itself, for every number of steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
+module
+
+public import LeanFunge.Core.Semantics
 
 /-!
 # The Trampoline
@@ -21,6 +23,8 @@ skipped, so the final sum is `1 + 2 = 3` rather than `1 + 2 + 3`.
 * `trampoline_skips`: After 4 steps the stack is exactly `[3]`.
 * `trampoline_halts`: The program halts after 5 steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

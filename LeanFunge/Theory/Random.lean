@@ -3,8 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import Mathlib.Data.Nat.Notation
+module
+
+public import LeanFunge.Core.Semantics
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Nondeterminism
@@ -30,6 +32,8 @@ import Mathlib.Data.Nat.Notation
 * `stepRel_iff_stepChoice`: The relation permits exactly the outcomes of taking
   some direction at each `?`.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

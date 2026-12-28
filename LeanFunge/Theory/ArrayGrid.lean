@@ -3,9 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Grid
-import LeanFunge.Theory.Random
-import LeanFunge.Theory.Run.Grid
+module
+
+public import LeanFunge.Core.Grid
+public import LeanFunge.Theory.Random
+public import LeanFunge.Theory.Run.Grid
 
 /-!
 # Array-Backed Playfields
@@ -31,6 +33,8 @@ playfield is *equal* to the one the semantics produces, at every step.
   playfield that the step produces.
 * `stepChoice_grid_ofArray`: The same, whichever direction a `?` takes.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

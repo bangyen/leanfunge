@@ -3,12 +3,16 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Parser
-import LeanFunge.Theory.Parser
+module
+
+public import LeanFunge.Core.Parser
+public import LeanFunge.Theory.Parser
 
 /-!
 # Parser Tests
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Tests
 

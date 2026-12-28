@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.ColumnRun
+module
+
+public import LeanFunge.Theory.Completeness.ColumnRun
 
 /-!
 # The Column That Encodes the Input
@@ -28,6 +30,8 @@ the column to the right, where the compiled machine starts.
 * `inputColumn_loop_three`, `inputColumn_loop_two`: The loops of the column.
 * `inputColumn_reach`: The run from just after the read to just before the write.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

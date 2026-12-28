@@ -3,10 +3,12 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import Batteries.Data.Char.Basic
-import LeanFunge.Core.Grid
-import Mathlib.Data.List.GetD
-import Mathlib.Data.Nat.Notation
+module
+
+public import Batteries.Data.Char.Basic
+public import LeanFunge.Core.Grid
+public import Mathlib.Data.List.GetD
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Playfield Algebra
@@ -27,6 +29,8 @@ import Mathlib.Data.Nat.Notation
 * `ofRows_cells_out_of_col`: Missing cells in a row are spaces.
 * `get_eq_get_mod`: Reading a cell ignores any out-of-range coordinates.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 namespace Grid

@@ -374,9 +374,13 @@ verify the loop programs without hitting the default recursion limit.
 The project requires Mathlib pinned at `v4.37.1` (see `lakefile.toml`). The
 playfield and position arithmetic rely on the `ℕ` notation from
 `Mathlib.Data.Nat.Notation`; `Core` files import it directly. Since Lean 4.28
-`List.get?` no longer exists, so `Grid.ofRows` uses `List.getD`. The files do not
-use Lean's module system yet; `allowNonModules` in `lakefile.toml` turns off the
-warning Mathlib gives about that.
+`List.get?` no longer exists, so `Grid.ofRows` uses `List.getD`.
+
+Every file is a Lean module: `module` on its own line, `public import`s, and an
+`@[expose] public section` around the declarations. Exposing the definitions is
+what lets `decide` and `rfl` run programs from another file. Core does not expose
+its decimal printer, so files that unfold it add `import all Init.Data.Repr`.
+`Tests/Cli.lean` runs compiled code while it builds, so it is a `meta section`.
 
 ### Two traps in the layout proofs
 

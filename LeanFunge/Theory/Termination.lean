@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import Mathlib.Data.Nat.Init
+module
+
+public import Mathlib.Data.Nat.Init
 
 /-!
 # Termination Analysis
@@ -40,6 +42,8 @@ A countdown loop — such as the Countdown and Factorial examples, whose cell
 counters strictly decrease toward zero — is exactly such a machine, so these
 theorems provide its termination analysis.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

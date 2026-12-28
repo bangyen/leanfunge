@@ -3,13 +3,15 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Direction
-import LeanFunge.Core.Grid
-import LeanFunge.Core.Instruction
-import LeanFunge.Core.Parser
-import LeanFunge.Core.Stack
-import LeanFunge.Core.State
-import Mathlib.Data.Nat.Notation
+module
+
+public import LeanFunge.Core.Direction
+public import LeanFunge.Core.Grid
+public import LeanFunge.Core.Instruction
+public import LeanFunge.Core.Parser
+public import LeanFunge.Core.Stack
+public import LeanFunge.Core.State
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Semantics
@@ -27,6 +29,8 @@ import Mathlib.Data.Nat.Notation
 * `stepChoice`: The single step that takes a given direction at a `?`.
 * `stepRel`: The nondeterministic transition relation.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

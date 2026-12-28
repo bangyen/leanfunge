@@ -3,8 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Parser
-import Mathlib.Tactic.IntervalCases
+module
+
+import all Init.Data.Repr
+public import LeanFunge.Theory.Parser
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Integer Output Round-trip
@@ -32,6 +35,8 @@ integer, closing the gap left by the non-reducible `toString` encoding.
 * `parseInt_formatInt`: The `.` output encoding round-trips with `&`: parsing
   the encoded integer consumes everything and reconstructs it.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

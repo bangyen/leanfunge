@@ -3,11 +3,13 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import Batteries.Data.Char.AsciiCasing
-import Batteries.Data.Char.Basic
-import LeanFunge.Core.Parser
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Nat.Init
+module
+
+public import Batteries.Data.Char.AsciiCasing
+public import Batteries.Data.Char.Basic
+public import LeanFunge.Core.Parser
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Nat.Init
 
 /-!
 # Integer Input Parsing
@@ -46,6 +48,8 @@ import Mathlib.Data.Nat.Init
 * `parseInt_suffix`: Parsing consumes only a prefix of the input, leaving a
   suffix.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Run.IO
-import LeanFunge.Theory.Run.Relational
-import LeanFunge.Theory.Run.String
+module
+
+public import LeanFunge.Theory.Run.IO
+public import LeanFunge.Theory.Run.Relational
+public import LeanFunge.Theory.Run.String
 
 /-!
 # Run-Level Laws for the Nondeterministic Semantics
@@ -43,6 +45,8 @@ the safe-line hypothesis no longer describes where the pointer goes.
 * `runRel_string_mode`: A relational run that stays in string mode throughout
   leaves the playfield, input, and output untouched.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

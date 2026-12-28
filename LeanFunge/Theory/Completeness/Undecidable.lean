@@ -3,13 +3,15 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.Encodable
-import LeanFunge.Theory.Completeness.LayoutBoot
-import LeanFunge.Theory.Completeness.LayoutRows
-import LeanFunge.Theory.Completeness.LayoutSimulationNormalize
-import LeanFunge.Theory.Completeness.Minsky
-import LeanFunge.Theory.Completeness.PrimrecLayout
-import Mathlib.Computability.Halting
+module
+
+public import LeanFunge.Theory.Completeness.Encodable
+public import LeanFunge.Theory.Completeness.LayoutBoot
+public import LeanFunge.Theory.Completeness.LayoutRows
+public import LeanFunge.Theory.Completeness.LayoutSimulationNormalize
+public import LeanFunge.Theory.Completeness.Minsky
+public import LeanFunge.Theory.Completeness.PrimrecLayout
+public import Mathlib.Computability.Halting
 
 /-!
 # Undecidability of Befunge-93 Halting
@@ -39,6 +41,8 @@ can be the domain of a `ComputablePred` at all.
   Befunge-93 halting.
 * `befunge_undecidable`: Befunge-93 halting is undecidable.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

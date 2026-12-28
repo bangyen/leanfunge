@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
+module
+
+public import LeanFunge.Core.Semantics
 
 /-!
 # Quine
@@ -23,6 +25,8 @@ playfield, reading each cell with `g` and printing it with `,`, before the
 * `quine_output`: After 2407 steps the output is the program's own source.
 * `quine_halts`: The program halts after 2408 steps.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

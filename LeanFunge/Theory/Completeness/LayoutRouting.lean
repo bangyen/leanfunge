@@ -3,12 +3,14 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.LayoutBlock
-import LeanFunge.Theory.Completeness.LayoutCells
-import LeanFunge.Theory.Completeness.Routing
-import LeanFunge.Theory.Run.Relational
-import LeanFunge.Theory.Step
-import Mathlib.Tactic
+module
+
+public import LeanFunge.Theory.Completeness.LayoutBlock
+public import LeanFunge.Theory.Completeness.LayoutCells
+public import LeanFunge.Theory.Completeness.Routing
+public import LeanFunge.Theory.Run.Relational
+public import LeanFunge.Theory.Step
+public import Mathlib.Tactic
 /-!
 # The Corridor Routing Foundations
 
@@ -107,6 +109,8 @@ of spaces.
 * `corridorUp_cell`: The cells on the branch column above a block are spaces.
 * `branchColumn_two`: The branch column is clear of the boot columns.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

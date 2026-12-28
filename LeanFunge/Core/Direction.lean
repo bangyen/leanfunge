@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import Mathlib.Data.Nat.Notation
+module
+
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # Directions
@@ -16,6 +18,8 @@ import Mathlib.Data.Nat.Notation
 * `stepPos`: The toroidal position update rule.
 * `runPos`: Iterate the toroidal position update rule.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Completeness.PrimrecData
-import LeanFunge.Theory.Run.Halt
+module
+
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Completeness.PrimrecData
+public import LeanFunge.Theory.Run.Halt
 
 /-!
 # The Interpreter Is Primitive Recursive
@@ -59,6 +61,8 @@ program text, and leaves out the output, which no step ever reads.
 
 * `Primcodable Direction`.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

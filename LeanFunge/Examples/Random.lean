@@ -3,8 +3,10 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Random
-import LeanFunge.Theory.Run.Relational
+module
+
+public import LeanFunge.Theory.Random
+public import LeanFunge.Theory.Run.Relational
 
 /-!
 # The Coin Flip
@@ -46,6 +48,8 @@ so the program halts in two steps along every branch.
 * `coin_deterministic_halts`: The deterministic interpreter also halts in two
   steps, taking the "keep going right" branch.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

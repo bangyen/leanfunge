@@ -3,20 +3,22 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.ArrayGrid
-import LeanFunge.Theory.Completeness
-import LeanFunge.Theory.Direction
-import LeanFunge.Theory.Grid
-import LeanFunge.Theory.Invariance
-import LeanFunge.Theory.Memory
-import LeanFunge.Theory.Output
-import LeanFunge.Theory.Parser
-import LeanFunge.Theory.Random
-import LeanFunge.Theory.Run
-import LeanFunge.Theory.Stack
-import LeanFunge.Theory.Step
-import LeanFunge.Theory.StepOps
-import LeanFunge.Theory.Termination
+module
+
+public import LeanFunge.Theory.ArrayGrid
+public import LeanFunge.Theory.Completeness
+public import LeanFunge.Theory.Direction
+public import LeanFunge.Theory.Grid
+public import LeanFunge.Theory.Invariance
+public import LeanFunge.Theory.Memory
+public import LeanFunge.Theory.Output
+public import LeanFunge.Theory.Parser
+public import LeanFunge.Theory.Random
+public import LeanFunge.Theory.Run
+public import LeanFunge.Theory.Stack
+public import LeanFunge.Theory.Step
+public import LeanFunge.Theory.StepOps
+public import LeanFunge.Theory.Termination
 
 /-!
 # Theory Aggregator

@@ -3,10 +3,12 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Examples.Quine
-import LeanFunge.Examples.SelfMod
-import LeanFunge.Theory.Grid
-import LeanFunge.Theory.Run.Grid
+module
+
+public import LeanFunge.Examples.Quine
+public import LeanFunge.Examples.SelfMod
+public import LeanFunge.Theory.Grid
+public import LeanFunge.Theory.Run.Grid
 
 /-!
 # The Memory Model of the Example Programs
@@ -37,6 +39,8 @@ playfield, and — for the quine — about every number of steps.
 * `exec_grid_other`: Every other cell of the write-and-execute program is
   unchanged.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

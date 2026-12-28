@@ -3,7 +3,9 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Theory.Completeness.LayoutCells
+module
+
+public import LeanFunge.Theory.Completeness.LayoutCells
 
 /-!
 # The Generated Playfield as Text
@@ -50,6 +52,8 @@ reproduces the grid by construction.
 * `playfieldWidth_pos`: Every playfield has positive width: column 0 is the
   boot column, so the entry columns start at one.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 

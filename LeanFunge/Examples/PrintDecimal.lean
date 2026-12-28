@@ -3,10 +3,13 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Output
-import LeanFunge.Theory.Run.Relational
-import LeanFunge.Theory.Step
+module
+
+import all Init.Data.Repr
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Output
+public import LeanFunge.Theory.Run.Relational
+public import LeanFunge.Theory.Step
 
 /-!
 # Printing Any Number in Decimal
@@ -49,6 +52,8 @@ stack.
 * `printDecimal_output`: The program prints `n`.
 * `printDecimal_halts`: The program halts.
 -/
+
+@[expose] public section
 
 namespace LeanFunge.Examples
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Bangyen Pham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bangyen Pham
 -/
-import LeanFunge.Core.Semantics
-import LeanFunge.Theory.Direction
-import LeanFunge.Theory.Run.IO
-import LeanFunge.Theory.Run.Relational
-import LeanFunge.Theory.Step
-import Mathlib.Data.Nat.Notation
+module
+
+public import LeanFunge.Core.Semantics
+public import LeanFunge.Theory.Direction
+public import LeanFunge.Theory.Run.IO
+public import LeanFunge.Theory.Run.Relational
+public import LeanFunge.Theory.Step
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # String-Mode Block Semantics
@@ -79,6 +81,8 @@ partway through a run is counted correctly once the pointer reaches it.
 * `run_stringMode_even`: Starting outside string mode, string mode is off
   exactly when an even number of quotes were executed.
 -/
+
+@[expose] public section
 
 namespace LeanFunge
 
